@@ -1,364 +1,492 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#06130d" />
-  <title>SmartHydro Pro S3</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon-512.png" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020c06">
+<title>SmartHydro Pro v11.1 S3 | Commercial Hydroponic Telemetry</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-512.png">
+<style>
+:root{--bg-deep:#020c06;--neon-green:#10b981;--neon-bright:#22c55e;--neon-lime:#4ade80;--neon-cyan:#06b6d4;--neon-amber:#f59e0b;--neon-purple:#a855f7;--neon-red:#ef4444;--text-main:#f8fafc;--text-sub:#cbd5e1;--text-muted:#94a3b8;--border-glass:rgba(52,211,153,.38);--radius-xl:22px;--radius-lg:18px;--safe-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background-color:var(--bg-deep);background-image:radial-gradient(circle at 10% 10%,rgba(34,197,94,.22) 0%,transparent 40%),radial-gradient(circle at 90% 15%,rgba(6,182,212,.16) 0%,transparent 42%),linear-gradient(180deg,#020e07 0%,#051c10 52%,#020904 100%);background-attachment:fixed;color:var(--text-main);min-height:100vh;min-height:100dvh;padding:12px 14px calc(88px + var(--safe-bottom)) 14px;overflow-x:hidden;line-height:1.45}
+[id*="netlify" i],[class*="netlify" i],iframe[src*="netlify" i],a[href*="netlify.com"][style*="fixed"],div[style*="position: fixed"][style*="bottom"] a[href*="netlify"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.wrap{width:100%;max-width:540px;margin:0 auto}
+@media(min-width:768px){body{padding:20px 28px calc(98px + var(--safe-bottom)) 28px}.wrap{max-width:960px}}
+@media(min-width:1120px){.wrap{max-width:1100px}}
+#toastBox{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10000;display:flex;flex-direction:column;gap:8px;width:calc(100% - 28px);max-width:420px;pointer-events:none}
+.toast{pointer-events:auto;padding:12px 16px;border-radius:14px;background:rgba(6,34,21,.96);border:1.5px solid #4ade80;color:#f8fafc;font-size:.82rem;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.65);backdrop-filter:blur(14px)}
+.toast.warn{border-color:#fbbf24;background:rgba(42,24,6,.96)}
+.toast.err{border-color:#f87171;background:rgba(48,12,12,.96)}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 2px 12px 2px}
+.brand-row{display:flex;align-items:center;gap:12px;min-width:0}
+.leaf-logo{width:44px;height:44px;border-radius:14px;background:radial-gradient(circle at 30% 30%,rgba(34,197,94,.38),rgba(5,46,22,.94));border:1.5px solid rgba(74,222,128,.65);box-shadow:0 0 18px rgba(34,197,94,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-title{min-width:0}
+.brand-title h1{font-size:clamp(1.12rem,3.5vw,1.38rem);font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-title p{font-size:.75rem;color:#a7f3d0;font-weight:500;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-icons{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{position:relative;width:42px;height:42px;border-radius:50%;background:rgba(14,38,25,.88);border:1.2px solid rgba(52,211,153,.42);display:flex;align-items:center;justify-content:center;color:#f8fafc;cursor:pointer}
+.icon-btn.muted{border-color:rgba(248,113,113,.65);color:#fca5a5}
+.notif-badge{position:absolute;top:-3px;right:-3px;background:#10b981;color:#022c22;font-size:.62rem;font-weight:800;min-width:18px;height:18px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:1.5px solid #020c06}
+.notif-badge.warn{background:#ef4444;color:#fff}
+.avatar-circle{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4ade80 0%,#059669 100%);border:1.5px solid #86efac;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pills-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.conn-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:rgba(8,52,33,.78);border:1px solid rgba(52,211,153,.52);color:#d1fae5;font-size:.74rem;font-weight:700;max-width:100%}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:pulseGlow 2s infinite;flex-shrink:0}
+@keyframes pulseGlow{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.88)}}
+.state-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(6,78,59,.92),rgba(20,83,45,.95));border:1px solid #4ade80;color:#fff;font-size:.73rem;font-weight:800;cursor:pointer}
+.hero-banner{position:relative;border-radius:var(--radius-xl);padding:16px 18px;margin-bottom:14px;background:linear-gradient(105deg,rgba(3,28,15,.96) 0%,rgba(6,52,28,.88) 55%,rgba(16,185,129,.28) 100%);border:1.5px solid rgba(74,222,128,.62);box-shadow:0 10px 26px rgba(0,0,0,.55);display:flex;justify-content:space-between;align-items:center;gap:14px;overflow:hidden}
+.hero-banner.warn{background:linear-gradient(105deg,rgba(38,22,5,.96) 0%,rgba(68,38,8,.88) 55%,rgba(245,158,11,.26) 100%);border-color:rgba(251,191,36,.7)}
+.hero-art{position:absolute;right:0;top:0;bottom:0;width:55%;pointer-events:none;opacity:.38;z-index:1}
+.hero-left{display:flex;align-items:center;gap:13px;z-index:2;min-width:0;flex:1}
+.hero-icon{width:44px;height:44px;border-radius:13px;background:rgba(34,197,94,.2);border:1px solid rgba(74,222,128,.55);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero-banner.warn .hero-icon{background:rgba(245,158,11,.22);border-color:rgba(251,191,36,.65)}
+.hero-text{min-width:0}
+.hero-text h2{font-size:clamp(.9rem,2.5vw,1.05rem);font-weight:800;line-height:1.25;color:#fff}
+.hero-text p{font-size:.75rem;color:#bbf7d0;margin-top:3px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero-banner.warn .hero-text p{color:#fde68a}
+.hero-check{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#4ade80 0%,#16a34a 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:2;border:2px solid #dcfce7}
+.hero-banner.warn .hero-check{background:radial-gradient(circle,#fbbf24 0%,#d97706 100%);border-color:#fef3c7}
+.telemetry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:14px}
+@media(min-width:860px){.telemetry-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+@media(max-width:350px){.telemetry-grid{grid-template-columns:1fr}}
+.t-card{position:relative;border-radius:var(--radius-lg);padding:13px 13px 11px 13px;backdrop-filter:blur(12px);display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}
+.t-card.cyan{background:linear-gradient(145deg,rgba(8,36,50,.90) 0%,rgba(6,55,76,.56) 100%);border:1.5px solid rgba(34,211,238,.62)}
+.t-card.green{background:linear-gradient(145deg,rgba(7,40,23,.90) 0%,rgba(16,80,44,.56) 100%);border:1.5px solid rgba(74,222,128,.66)}
+.t-card.amber{background:linear-gradient(145deg,rgba(44,27,8,.90) 0%,rgba(80,48,10,.54) 100%);border:1.5px solid rgba(251,191,36,.65)}
+.t-card.purple{background:linear-gradient(145deg,rgba(30,16,48,.90) 0%,rgba(60,28,92,.56) 100%);border:1.5px solid rgba(192,132,252,.65)}
+.t-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.t-ico-wrap{display:flex;align-items:center;gap:7px;min-width:0}
+.t-ico{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.t-label{font-size:.75rem;font-weight:700;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-badge{font-size:.62rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.28);color:#6ee7b7;border:1px solid rgba(52,211,153,.55);white-space:nowrap;flex-shrink:0}
+.t-badge.warn{background:rgba(245,158,11,.30);color:#fde68a;border-color:rgba(251,191,36,.65)}
+.t-val{font-size:clamp(1.38rem,4.2vw,1.65rem);font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1.1;display:flex;align-items:baseline;gap:4px}
+.t-val small{font-size:.82rem;font-weight:700;color:#cbd5e1;letter-spacing:0}
+.t-sub{font-size:.69rem;color:#cbd5e1;font-weight:600;padding-top:6px;border-top:1px solid rgba(255,255,255,.10);display:flex;justify-content:space-between;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-columns{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.dash-columns{grid-template-columns:1.08fr .92fr;align-items:stretch}.dash-columns .glass-panel{margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between}}
+.glass-panel{background:linear-gradient(180deg,rgba(8,28,18,.88) 0%,rgba(4,16,10,.94) 100%);border:1.5px solid var(--border-glass);box-shadow:0 10px 28px rgba(0,0,0,.52);border-radius:var(--radius-xl);padding:16px;margin-bottom:14px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.panel-title{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:800;color:#fff}
+.unlock-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,.2);border:1px solid rgba(52,211,153,.6);color:#a7f3d0;font-size:.68rem;font-weight:800;white-space:nowrap}
+.unlock-pill.locked{background:rgba(239,68,68,.25);border-color:#f87171;color:#fecaca}
+.panel-desc{font-size:.73rem;color:#cbd5e1;line-height:1.42;margin-bottom:12px;opacity:.92}
+.live-cal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.live-box{padding:11px 12px;border-radius:14px;background:rgba(3,18,12,.88);border:1.5px solid rgba(56,189,248,.55);text-align:center}
+.live-box.tds{border-color:rgba(74,222,128,.6)}
+.live-box-lbl{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:3px}
+.live-box-val{font-size:1.45rem;font-weight:900;color:#fff;line-height:1.15}
+.live-box-sub{font-size:.69rem;font-weight:700;color:#6ee7b7;margin-top:2px}
+.ovr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(max-width:370px){.ovr-grid{grid-template-columns:1fr}}
+.ovr-pill{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:8px 11px;border-radius:14px;background:rgba(16,39,27,.88);border:1.2px solid rgba(148,163,184,.28);color:#f1f5f9;cursor:pointer;text-align:left;width:100%}
+.ovr-pill:active{transform:scale(.97)}
+.ovr-pill.wide{grid-column:1/-1}
+.ovr-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.ovr-ico{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.88rem}
+.ovr-txt-wrap{min-width:0;flex:1}
+.ovr-txt{display:block;font-size:.74rem;font-weight:700;color:#f8fafc;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovr-sub{display:block;font-size:.62rem;color:#94a3b8;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{width:36px;height:20px;border-radius:999px;background:rgba(71,85,105,.85);border:1px solid rgba(148,163,184,.4);padding:2px;display:flex;align-items:center;transition:.16s ease;flex-shrink:0}
+.knob{width:14px;height:14px;border-radius:50%;background:#f8fafc;transition:.16s ease}
+.ovr-pill.on{background:linear-gradient(90deg,rgba(6,78,59,.94) 0%,rgba(16,185,129,.42) 100%);border-color:#4ade80;box-shadow:0 0 14px rgba(34,197,94,.35)}
+.ovr-pill.on .sw{background:linear-gradient(90deg,#10b981,#22c55e);border-color:#bbf7d0}
+.ovr-pill.on .knob{transform:translateX(16px);background:#fff}
+.ovr-pill.locked{opacity:.45;cursor:not-allowed}
+.ovr-pill.stop-btn{background:linear-gradient(90deg,rgba(127,29,29,.90) 0%,rgba(185,28,28,.75) 100%);border:1.4px solid rgba(248,113,113,.78)}
+.ovr-pill.stop-btn .ovr-txt{color:#fecaca;font-weight:800}
+.ovr-pill.stop-btn .ovr-sub{color:#fca5a5}
+.sub-rules{margin-top:12px;padding-top:10px;border-top:1px solid rgba(52,211,153,.2);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.sub-chk{display:inline-flex;align-items:center;gap:6px;font-size:.73rem;color:#e2e8f0;font-weight:600;cursor:pointer;user-select:none}
+.sub-chk input{width:16px;height:16px;accent-color:#10b981}
+.view-btn{font-size:.7rem;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(15,45,30,.88);color:#d1fae5;border:1px solid rgba(52,211,153,.45);cursor:pointer}
+.legend-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:6px 0 8px 0;font-size:.73rem;font-weight:700;color:#e2e8f0}
+.leg-item{display:inline-flex;align-items:center;gap:6px}
+.leg-dot{width:9px;height:9px;border-radius:50%}
+.canvas-wrap{position:relative;width:100%;height:160px;background:rgba(3,14,9,.62);border-radius:14px;border:1px solid rgba(52,211,153,.24);overflow:hidden}
+canvas#trendCanvas{width:100%;height:100%;display:block}
+.axis-time{display:flex;justify-content:space-between;font-size:.68rem;color:#94a3b8;margin-top:6px;padding:0 6px;font-weight:600}
+.page-grid-2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.page-grid-2{grid-template-columns:1fr 1fr;align-items:start}.page-grid-2 .glass-panel{margin-bottom:0}}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.row-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+@media(max-width:380px){.row,.row-3{grid-template-columns:1fr}}
+.fg label{display:block;font-size:.71rem;font-weight:700;color:#a7f3d0;margin-bottom:4px}
+.fg input,.fg select{width:100%;min-height:42px;padding:9px 12px;border-radius:11px;border:1.2px solid rgba(52,211,153,.35);background:rgba(4,18,11,.88);color:#fff;font-size:.84rem;font-weight:600;outline:none;color-scheme:dark}
+.fg input:focus,.fg select:focus{border-color:#22c55e}
+.btn-neon{width:100%;min-height:44px;padding:11px 10px;border-radius:13px;border:1px solid #34d399;background:linear-gradient(90deg,#059669 0%,#10b981 100%);color:#fff;font-weight:800;font-size:.82rem;cursor:pointer;margin-top:6px}
+.btn-dark{background:rgba(15,38,27,.92);border:1px solid rgba(52,211,153,.42)}
+.btn-red{background:linear-gradient(90deg,#b91c1c,#ef4444);border-color:#fca5a5}
+.btn-blue{background:linear-gradient(90deg,#1d4ed8,#3b82f6);border-color:#93c5fd}
+.btn-cyan{background:linear-gradient(90deg,#0284c7,#06b6d4);border-color:#67e8f9}
+.table-wrap{width:100%;overflow-x:auto;margin-top:12px;border-radius:12px;border:1px solid rgba(52,211,153,.2);background:rgba(3,14,9,.45)}
+table{width:100%;border-collapse:collapse;font-size:.78rem;color:#e2e8f0;min-width:340px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid rgba(52,211,153,.14);vertical-align:middle}
+th{color:#6ee7b7;font-size:.68rem;text-transform:uppercase;background:rgba(6,32,20,.7)}
+.code-link{color:#38bdf8;font-weight:800;cursor:pointer;padding:4px 9px;border-radius:8px;background:rgba(6,182,212,.16);border:1px solid rgba(56,189,248,.42);display:inline-flex;align-items:center;gap:4px}
+.del-btn{width:32px;height:32px;border-radius:8px;border:1px solid rgba(248,113,113,.4);background:rgba(127,29,29,.35);color:#fca5a5;cursor:pointer}
+.play-btn{padding:5px 9px;border-radius:8px;border:1px solid rgba(52,211,153,.5);background:rgba(6,78,59,.55);color:#a7f3d0;font-size:.72rem;font-weight:800;cursor:pointer}
+.v-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(52,211,153,.16);font-size:.76rem}
+.v-item:last-child{border-bottom:none}
+.net-item{padding:10px 12px;border-bottom:1px solid rgba(52,211,153,.18);cursor:pointer;font-size:.82rem;display:flex;justify-content:space-between;align-items:center;color:#e2e8f0}
+.batch-inspector{display:none;margin-top:12px;padding:15px;border-radius:16px;background:linear-gradient(145deg,rgba(6,48,30,.92),rgba(4,22,14,.96));border:1.5px solid #4ade80}
+.bi-progress-wrap{margin:10px 0 12px 0;background:rgba(2,12,6,.75);border-radius:999px;height:10px;overflow:hidden;border:1px solid rgba(74,222,128,.35)}
+.bi-progress-bar{height:100%;background:linear-gradient(90deg,#06b6d4,#10b981,#4ade80);width:0%}
+.bi-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(74,222,128,.22);font-size:.77rem}
+.bi-lbl{color:#a7f3d0;font-weight:600}
+.bi-val{color:#fff;font-weight:800;text-align:right}
+.page{display:none}
+.page.active{display:block}
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:calc(68px + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:linear-gradient(180deg,rgba(6,28,16,.95) 0%,rgba(2,12,7,.99) 100%);backdrop-filter:blur(18px);border-top:1.5px solid rgba(52,211,153,.48);display:flex;justify-content:space-around;align-items:center;z-index:100}
+@media(min-width:768px){.bottom-nav{left:50%;transform:translateX(-50%);bottom:16px;width:520px;height:66px;padding-bottom:0;border-radius:999px;border:1.5px solid rgba(74,222,128,.55)}}
+.nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#94a3b8;font-size:.7rem;font-weight:700;cursor:pointer;height:100%;position:relative}
+.nav-tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.nav-tab.active{color:#4ade80;font-weight:800}
+.nav-tab.active::before{content:'';position:absolute;top:0;width:44px;height:3px;background:#4ade80;border-radius:99px}
+#loginOverlay{position:fixed;inset:0;background:rgba(2,12,6,.96);backdrop-filter:blur(14px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:linear-gradient(180deg,rgba(10,35,22,.96),rgba(4,17,10,.99));border:1.5px solid rgba(52,211,153,.58);border-radius:24px;padding:28px 24px;width:100%;max-width:360px;text-align:center}
+.dev-chip{display:inline-block;padding:2px 7px;border-radius:6px;background:rgba(6,182,212,.2);border:1px solid rgba(56,189,248,.5);color:#7dd3fc;font-size:.66rem;font-weight:800;margin-left:5px;vertical-align:middle}
+</style>
 </head>
 <body>
-  <div id="appRoot">
-    <!-- LOGIN SCREEN -->
-    <section id="loginView" class="login-wrap">
-      <div class="login-card">
-        <div class="brand-head">
-          <div class="logo-box">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-            </svg>
-          </div>
-          <div>
-            <h1>SmartHydro Pro S3</h1>
-            <p>Cloud Telemetry &amp; Hydroponic Control</p>
-          </div>
-        </div>
-        <form id="loginForm">
-          <label class="field-label" for="emailInput">Firebase Email</label>
-          <input id="emailInput" class="field-input" type="email" placeholder="SmartHydro@Admin.com" required />
+<div id="toastBox"></div>
+<div id="loginOverlay">
+  <div class="login-card">
+    <div style="font-size:2.4rem;margin-bottom:6px;">🌱</div>
+    <h2 style="font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:3px;">SmartHydro Pro</h2>
+    <p style="font-size:0.72rem;color:#6ee7b7;margin-bottom:20px;font-weight:700;letter-spacing:0.6px;">ESP32-S3 CLOUD v11.1</p>
+    <div class="fg" style="text-align:left;margin-bottom:12px;"><label for="lUser">Firebase Email</label><input type="email" id="lUser" placeholder="SmartHydro@Admin.com" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="fg" style="text-align:left;margin-bottom:18px;"><label for="lPass">Password</label><input type="password" id="lPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button id="loginBtn" class="btn-neon" onclick="doLogin()">Unlock Smart System</button>
+    <div id="loginErr" style="color:#f87171;font-size:.75rem;margin-top:8px;min-height:16px;"></div>
+  </div>
+</div>
 
-          <label class="field-label" for="passInput">Password</label>
-          <input id="passInput" class="field-input" type="password" placeholder="Enter password" required />
+<div id="appWrap" class="wrap">
+  <header class="top-bar">
+    <div class="brand-row">
+      <div class="leaf-logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M17 3C11 3 5 7 5 15C5 18.5 7.5 21 11 21C19 21 21 13 21 5C21 3.89543 20.1046 3 19 3H17Z" fill="#22c55e" fill-opacity="0.35" stroke="#4ade80" stroke-width="2"/><path d="M5 19C8 15 12 12 18 8" stroke="#bbf7d0" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div class="brand-title"><h1>SmartHydro Pro S3 <span class="dev-chip tnum" id="hdrDevId">HS_---</span></h1><p>Dual ADS1115 + LCD2004 • Seq EC → 3s → pH + Voice</p></div>
+    </div>
+    <div class="top-icons">
+      <button class="icon-btn" id="btnMutePopups" onclick="toggleMutePopups()" title="Mute/Unmute Pop-ups"><span id="muteIcon" style="font-size:0.95rem;">🔔</span></button>
+      <button class="icon-btn" onclick="sendTestReport()" title="Send Telegram AI Report"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge tnum" id="notifBadge">✓</span></button>
+      <button class="icon-btn" onclick="lockSession()" title="Sign Out / Lock Console"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
+      <div class="avatar-circle" onclick="switchTab('net')" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="#022c22"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg></div>
+    </div>
+  </header>
 
-          <button id="loginBtn" class="btn-primary" type="submit">Sign In to Cloud</button>
-          <div id="loginErr" class="err-msg"></div>
-        </form>
-      </div>
-    </section>
-
-    <!-- MAIN APP VIEW -->
-    <section id="appView" class="hidden">
-      <header class="top-header">
-        <div class="title-wrap">
-          <div class="logo-box" style="width:40px;height:40px;border-radius:12px;">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-            </svg>
-          </div>
-          <div class="title-text">
-            <h2 id="headerTitle">SmartHydro Pro S3</h2>
-            <div class="subline" id="headerSub">Dual ADS1115 + LCD2004 • Cloud Sync</div>
-          </div>
-        </div>
-
-        <div class="icon-actions">
-          <button id="voiceBtn" class="icon-btn amber" type="button" title="Voice Status">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 1 0-12 0v5l-2 2v1h16v-1l-2-2z"/></svg>
-          </button>
-          <button id="notifBtn" class="icon-btn" type="button" title="Alerts">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span id="alertCount" class="badge-count hidden">1</span>
-          </button>
-          <button id="topLockBtn" class="icon-btn" type="button" title="Lock State">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </button>
-          <button id="profileBtn" class="icon-btn profile" type="button" title="Account & Settings">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.33 0-8 2.17-8 5v1h16v-1c0-2.83-3.67-5-8-5z"/></svg>
-          </button>
-        </div>
-      </header>
-
-      <div class="pill-bar">
-        <div class="net-pill">
-          <span id="liveDot" class="live-dot stale"></span>
-          <span id="wifiBadge">Connecting...</span>
-        </div>
-        <div class="state-pill">
-          <span>⚡</span>
-          <span id="statePillText">WAITING...</span>
-        </div>
-      </div>
-
-      <!-- TAB 1: DASHBOARD -->
-      <div id="tabDashboard">
-        <div class="hero-banner">
-          <div class="hero-left">
-            <div class="hero-icon">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
-              </svg>
-            </div>
-            <div style="min-width:0;">
-              <div id="bannerTitle" class="hero-title">Connecting to SmartHydro Cloud...</div>
-              <div id="bannerSub" class="hero-sub">⚡ Waiting for live telemetry</div>
-            </div>
-          </div>
-          <div class="hero-check">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-        </div>
-
-        <div class="sensor-grid">
-          <div class="s-card s-ph">
-            <div class="s-head">
-              <div class="s-name"><span class="s-ico">💧</span>Acidity (pH)</div>
-              <span id="phTag" class="tag tag-warn">--</span>
-            </div>
-            <div class="s-val-row">
-              <div><span id="phVal" class="s-val">--</span><span class="s-unit">pH</span></div>
-            </div>
-            <div class="s-foot">
-              <span id="phTarget">Target: --</span>
-              <span>3-Pt Cal</span>
-            </div>
-          </div>
-
-          <div class="s-card s-ec">
-            <div class="s-head">
-              <div class="s-name"><span class="s-ico">🧪</span>Nutrient EC</div>
-              <span id="ecTag" class="tag tag-warn">--</span>
-            </div>
-            <div class="s-val-row">
-              <div><span id="ecVal" class="s-val">--</span><span class="s-unit">EC</span></div>
-              <span id="ppmTag" class="tag tag-ppm">-- PPM</span>
-            </div>
-            <div class="s-foot">
-              <span id="ecTarget">Target: --</span>
-            </div>
-          </div>
-
-          <div class="s-card s-temp">
-            <div class="s-head">
-              <div class="s-name"><span class="s-ico">🌡️</span>Temperature</div>
-              <span id="tempTag" class="tag tag-good">--</span>
-            </div>
-            <div class="s-val-row">
-              <div><span id="tempVal" class="s-val">--</span><span class="s-unit">°C</span></div>
-            </div>
-            <div class="s-foot">
-              <span id="mistTrigger">Mist Trigger: --</span>
-            </div>
-          </div>
-
-          <div class="s-card s-hum">
-            <div class="s-head">
-              <div class="s-name"><span class="s-ico">💦</span>Air Humidity</div>
-              <span id="humTag" class="tag tag-good">--</span>
-            </div>
-            <div class="s-val-row">
-              <div><span id="humVal" class="s-val">--</span><span class="s-unit">% RH</span></div>
-            </div>
-            <div class="s-foot">
-              <span id="aqiText">Room Air: --</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="panel-head">
-            <div class="panel-title">⚡ Smart Override &amp; Voice Speaker</div>
-            <button id="lockStatusBtn" class="lock-pill" type="button">🔒 Locked</button>
-          </div>
-          <div class="panel-desc">
-            Tap <strong>Reservoir Irrigation Pump</strong> to toggle ON/OFF. Tap <strong>Test EC → pH Now</strong> to run isolated EC first, then pH after 3s.
-          </div>
-
-          <div id="tileRes" class="ctrl-tile wide" data-cmd="reservoir">
-            <div class="ctrl-left">
-              <div class="ctrl-ico">🌊</div>
-              <div class="ctrl-text">
-                <div class="ctrl-name">Reservoir Irrigation Pump (Dilig)</div>
-                <div id="resSub" class="ctrl-sub">Loading schedule...</div>
-              </div>
-            </div>
-            <div class="switch"></div>
-          </div>
-
-          <div class="ctrl-grid">
-            <div id="tileValve" class="ctrl-tile" data-cmd="valve">
-              <div class="ctrl-left">
-                <div class="ctrl-ico">🔀</div>
-                <div class="ctrl-text">
-                  <div class="ctrl-name">NO Valve Diverter</div>
-                  <div id="valveSub" class="ctrl-sub">MAIN OPEN • Next: --</div>
-                </div>
-              </div>
-              <div class="switch"></div>
-            </div>
-
-            <div id="tileTest" class="ctrl-tile" data-cmd="testNow">
-              <div class="ctrl-left">
-                <div class="ctrl-ico">🧪</div>
-                <div class="ctrl-text">
-                  <div class="ctrl-name">Test EC → pH Now</div>
-                  <div class="ctrl-sub">EC (30s) → 3s → pH (30s)</div>
-                </div>
-              </div>
-              <div class="switch"></div>
-            </div>
-
-            <div id="tileNutA" class="ctrl-tile" data-cmd="nutA">
-              <div class="ctrl-left">
-                <div class="ctrl-ico">💙</div>
-                <div class="ctrl-text">
-                  <div class="ctrl-name">Nutrient A</div>
-                  <div id="nutASub" class="ctrl-sub">Auto Mix → Nut B (3s)</div>
-                </div>
-              </div>
-              <div class="switch"></div>
-            </div>
-
-            <div id="tileNutB" class="ctrl-tile" data-cmd="nutB">
-              <div class="ctrl-left">
-                <div class="ctrl-ico">🌱</div>
-                <div class="ctrl-text">
-                  <div class="ctrl-name">Nutrient B</div>
-                  <div id="nutBSub" class="ctrl-sub">Auto Mix → Nut A (3s)</div>
-                </div>
-              </div>
-              <div class="switch"></div>
-            </div>
-
-            <div id="tilePhUp" class="ctrl-tile" data-cmd="phUp">
-              <div class="ctrl-left">
-                <div class="ctrl-ico">⬆️</div>
-                <div class="ctrl-text">
-                  <div class="ctrl-name">pH UP Dose</div>
-                  <div id="phUpSub" class="ctrl-sub">Alkaline Burst (3s)</div>
-                </div>
-              </div>
-              <div class="switch"></div>
-            </div>
-
-            <div id="tilePhDn" class="ctrl-tile" data-cmd="phDn">
-              <div class="ctrl-left">
-                <div class="ctrl-ico">⬇️</div>
-                <div class="ctrl-text">
-                  <div class="ctrl-name">pH DOWN Dose</div>
-                  <div id="phDnSub" class="ctrl-sub">Acidic Burst (3s)</div>
-                </div>
-              </div>
-              <div class="switch"></div>
-            </div>
-
-            <div id="tileMixer" class="ctrl-tile" data-cmd="mixer">
-              <div class="ctrl-left">
-                <div class="ctrl-ico">🌀</div>
-                <div class="ctrl-text">
-                  <div class="ctrl-name">Water Mixer</div>
-                  <div class="ctrl-sub">Reservoir Circulation</div>
-                </div>
-              </div>
-              <div class="switch"></div>
-            </div>
-
-            <div id="tileMist" class="ctrl-tile" data-cmd="mist">
-              <div class="ctrl-left">
-                <div class="ctrl-ico">💨</div>
-                <div class="ctrl-text">
-                  <div class="ctrl-name">Misting Pump</div>
-                  <div class="ctrl-sub">Canopy Cooling</div>
-                </div>
-              </div>
-              <div class="switch"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 2: TRENDS & AI -->
-      <div id="tabTrends" class="hidden">
-        <div class="panel-card">
-          <div class="panel-head">
-            <div class="panel-title">📈 Live Session Trends (EC &amp; pH)</div>
-            <span id="sampleCount" class="tag tag-good">0 pts</span>
-          </div>
-          <div class="chart-box">
-            <svg id="trendSvg" width="100%" height="100%" viewBox="0 0 320 120" preserveAspectRatio="none"></svg>
-          </div>
-          <div style="display:flex;gap:14px;font-size:0.74rem;color:#94a3b8;">
-            <span><strong style="color:#4ade80;">●</strong> Nutrient EC</span>
-            <span><strong style="color:#38bdf8;">●</strong> Acidity pH</span>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="panel-head">
-            <div class="panel-title">🤖 SmartHydro AI Insights</div>
-          </div>
-          <div id="aiInsightsList">
-            <div class="ai-item">Collecting live sensor telemetry...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: CALENDAR / SCHEDULE -->
-      <div id="tabCalendar" class="hidden">
-        <div class="panel-card">
-          <div class="panel-head">
-            <div class="panel-title">📅 Reservoir &amp; Automation Schedule</div>
-          </div>
-          <div class="info-row"><span>Irrigation Status</span><strong id="calResStatus">--</strong></div>
-          <div class="info-row"><span>Daily Window</span><strong id="calWindow">--</strong></div>
-          <div class="info-row"><span>Cycle Timing</span><strong id="calCycle">--</strong></div>
-          <div class="info-row"><span>Next Auto Test</span><strong id="calNextTest">--</strong></div>
-          <div class="info-row"><span>Mix Duration</span><strong id="calMix">--</strong></div>
-          <div class="info-row"><span>Misting Trigger / Duration</span><strong id="calMist">--</strong></div>
-        </div>
-      </div>
-
-      <!-- TAB 4: SETTINGS -->
-      <div id="tabSettings" class="hidden">
-        <div class="panel-card">
-          <div class="panel-head">
-            <div class="panel-title">🌿 Greenhouse Unit &amp; Account</div>
-            <span id="adminBadge" class="tag tag-good hidden">ADMIN</span>
-          </div>
-          <label class="field-label" for="deviceSelect">Active Greenhouse</label>
-          <select id="deviceSelect" class="field-select"></select>
-          <div class="info-row" style="margin-top:10px;"><span>Signed In As</span><strong id="userEmail">--</strong></div>
-          <div class="info-row"><span>Wi-Fi SSID</span><strong id="setWifi">--</strong></div>
-          <div class="info-row"><span>Local IP</span><strong id="setIp">--</strong></div>
-          <div class="info-row"><span>Uptime</span><strong id="setUptime">--</strong></div>
-          <div class="info-row"><span>Hardware Sensors</span><strong id="setSensors">--</strong></div>
-          <button id="logoutBtn" class="btn-danger" type="button">Sign Out</button>
-        </div>
-      </div>
-    </section>
+  <div class="pills-row">
+    <div class="conn-pill"><span class="pulse-dot" id="connDot"></span><span id="connText" class="tnum">Connecting...</span></div>
+    <div class="state-pill" onclick="switchTab('timers')"><span style="color:#fbbf24;">⚡</span><span id="statePill" class="tnum">AUTO AI READY</span><span style="opacity:0.8;">›</span></div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav id="bottomNav" class="bottom-nav hidden">
-    <div class="bottom-nav-inner">
-      <button class="nav-btn active" data-tab="Dashboard" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-        <span>Dashboard</span>
-      </button>
-      <button class="nav-btn" data-tab="Trends" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        <span>Trends &amp; AI</span>
-      </button>
-      <button class="nav-btn" data-tab="Calendar" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span>Calendar</span>
-      </button>
-      <button class="nav-btn" data-tab="Settings" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-        <span>Settings</span>
-      </button>
+  <main id="page-dash" class="page active">
+    <div class="hero-banner" id="heroBanner">
+      <svg class="hero-art" viewBox="0 0 260 90" preserveAspectRatio="none"><polygon points="125,38 20,90 65,90 135,38" fill="#16a34a" fill-opacity="0.45"/><polygon points="140,38 85,90 140,90 152,38" fill="#22c55e" fill-opacity="0.55"/><polygon points="156,38 158,90 215,90 168,38" fill="#4ade80" fill-opacity="0.50"/><polygon points="172,38 228,90 260,90 185,38" fill="#15803d" fill-opacity="0.55"/></svg>
+      <div class="hero-left">
+        <div class="hero-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 3C11 3 5 7 5 15C5 18.5 7.5 21 11 21C19 21 21 13 21 5C21 3.89543 20.1046 3 19 3H17Z" fill="#4ade80" fill-opacity="0.3" stroke="#4ade80" stroke-width="2"/><path d="M5 19C8 15 12 12 18 8" stroke="#bbf7d0" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="hero-text"><h2 id="heroTitle">Your Hydroponic System is Running Smoothly!</h2><p id="alertText">Optimal conditions for healthy growth.</p></div>
+      </div>
+      <div class="hero-check" id="heroBadgeIcon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
     </div>
-  </nav>
 
-  <div id="toast" class="toast hidden"></div>
+    <div class="telemetry-grid">
+      <div class="t-card cyan">
+        <div class="t-head"><div class="t-ico-wrap"><div class="t-ico"><svg width="18" height="20" viewBox="0 0 24 26" fill="none"><path d="M12 2.2l6.2 6.5a8.8 8.8 0 1 1-12.4 0z" fill="#06b6d4" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2"/></svg></div><span class="t-label">Acidity (pH)</span></div><span class="t-badge" id="tagPH">Optimal</span></div>
+        <div class="t-val tnum"><span id="valPH">0.00</span> <small>pH</small></div>
+        <div class="t-sub tnum"><span>Target: <b id="lblPH">5.5–6.5</b></span><span>3-Pt Cal</span></div>
+      </div>
+      <div class="t-card green">
+        <div class="t-head"><div class="t-ico-wrap"><div class="t-ico"><svg width="18" height="20" viewBox="0 0 24 26" fill="none"><path d="M9 3h6m-5 0v5.2L4.7 14.5A2 2 0 0 0 4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3a2 2 0 0 0-.7-1.5L14 8.2V3" fill="#22c55e" fill-opacity="0.38" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/></svg></div><span class="t-label">Nutrient EC</span></div><span class="t-badge" id="tagEC">Optimal</span></div>
+        <div class="t-val tnum" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><span><span id="valEC">0.00</span> <small>EC</small></span><span style="font-size:0.76rem;font-weight:800;color:#86efac;background:rgba(16,185,129,0.22);border:1px solid rgba(74,222,128,0.48);padding:3px 8px;border-radius:999px;"><span id="valPPM">0</span> PPM</span></div>
+        <div class="t-sub tnum"><span>Target EC: <b id="lblEC">1.2–1.5 mS/cm</b></span></div>
+      </div>
+      <div class="t-card amber">
+        <div class="t-head"><div class="t-ico-wrap"><div class="t-ico"><svg width="18" height="20" viewBox="0 0 24 26" fill="none"><path d="M14 14.8V4a2.5 2.5 0 0 0-5 0v10.8a4.5 4.5 0 1 0 5 0z" fill="#f59e0b" fill-opacity="0.4" stroke="#fbbf24" stroke-width="2"/></svg></div><span class="t-label">Temperature</span></div><span class="t-badge" id="tagTemp">Good</span></div>
+        <div class="t-val tnum"><span id="valTemp">0.0</span> <small>°C</small></div>
+        <div class="t-sub tnum"><span>Mist Trigger: <b id="lblMist">30</b>°C</span></div>
+      </div>
+      <div class="t-card purple">
+        <div class="t-head"><div class="t-ico-wrap"><div class="t-ico"><svg width="18" height="20" viewBox="0 0 24 26" fill="none"><path d="M12 2.2l6.2 6.5a8.8 8.8 0 1 1-12.4 0z" fill="#a855f7" fill-opacity="0.42" stroke="#c084fc" stroke-width="2"/></svg></div><span class="t-label">Air Humidity</span></div><span class="t-badge" id="tagHum">Ideal</span></div>
+        <div class="t-val tnum"><span id="valHum">0</span> <small>% RH</small></div>
+        <div class="t-sub tnum"><span>Room Air: <b id="valAqi">0</b>% AQI</span></div>
+      </div>
+    </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+    <div class="dash-columns">
+      <div class="glass-panel">
+        <div>
+          <div class="panel-head"><div class="panel-title"><span style="color:#fbbf24;font-size:1.1rem;">⚡</span><span>Smart Override &amp; Voice Speaker</span></div><div class="unlock-pill tnum" id="lockBadge">🔒 Unlocked</div></div>
+          <p class="panel-desc">Tap <b>Reservoir Irrigation Pump</b> to toggle ON/OFF. Tap <b>Test EC → pH Now</b> to run isolated EC first, then pH after 3s.</p>
+          <div class="ovr-grid">
+            <button id="pResPump" class="ovr-pill wide" onclick="togglePump('respump')"><div class="ovr-left"><div class="ovr-ico">🌊</div><div class="ovr-txt-wrap"><span class="ovr-txt">Reservoir Irrigation Pump (Dilig)</span><span class="ovr-sub tnum" id="subResPump">AUTO: 30m ON / 10m OFF • Cont: 9:30 AM–3:30 PM</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pValve" class="ovr-pill" onclick="togglePump('valve')"><div class="ovr-left"><div class="ovr-ico">🚰</div><div class="ovr-txt-wrap"><span class="ovr-txt">NO Valve Diverter</span><span class="ovr-sub tnum" id="subValve">MAIN OPEN • Next: 60m</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pTestNow" class="ovr-pill" onclick="togglePump('testnow')"><div class="ovr-left"><div class="ovr-ico">🧪</div><div class="ovr-txt-wrap"><span class="ovr-txt">Test EC → pH Now</span><span class="ovr-sub tnum" id="subTestNow">EC (30s) → 3s → pH (30s)</span></div></div></button>
+            <button id="pNutA" class="ovr-pill" onclick="togglePump('nuta')"><div class="ovr-left"><div class="ovr-ico">💙</div><div class="ovr-txt-wrap"><span class="ovr-txt">Nutrient A</span><span class="ovr-sub" id="subNutA">Auto Mix → Nut B (3s)</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pNutB" class="ovr-pill" onclick="togglePump('nutb')"><div class="ovr-left"><div class="ovr-ico">🌱</div><div class="ovr-txt-wrap"><span class="ovr-txt">Nutrient B</span><span class="ovr-sub" id="subNutB">Auto Mix → Nut A (3s)</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pPhUp" class="ovr-pill" onclick="togglePump('phup')"><div class="ovr-left"><div class="ovr-ico">⬆️</div><div class="ovr-txt-wrap"><span class="ovr-txt">pH UP Dose</span><span class="ovr-sub" id="subPhUp">Alkaline Burst (3s)</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pPhDown" class="ovr-pill" onclick="togglePump('phdown')"><div class="ovr-left"><div class="ovr-ico">⬇️</div><div class="ovr-txt-wrap"><span class="ovr-txt">pH DOWN Dose</span><span class="ovr-sub" id="subPhDn">Acidic Burst (3s)</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pMixer" class="ovr-pill" onclick="togglePump('mixer')"><div class="ovr-left"><div class="ovr-ico">💦</div><div class="ovr-txt-wrap"><span class="ovr-txt">Water Mixer</span><span class="ovr-sub">Reservoir Circulation</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pMist" class="ovr-pill" onclick="togglePump('mist')"><div class="ovr-left"><div class="ovr-ico">💨</div><div class="ovr-txt-wrap"><span class="ovr-txt">Misting Pump</span><span class="ovr-sub">Canopy Cooling</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pFan" class="ovr-pill" onclick="togglePump('fan')"><div class="ovr-left"><div class="ovr-ico">🪭</div><div class="ovr-txt-wrap"><span class="ovr-txt">Exhaust Fan</span><span class="ovr-sub">Air Exchange</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button class="ovr-pill stop-btn" onclick="togglePump('stop')"><div class="ovr-left"><div class="ovr-ico" style="background:rgba(239,68,68,0.28);">🛑</div><div class="ovr-txt-wrap"><span class="ovr-txt">Emergency Stop</span><span class="ovr-sub">Halt All Relays</span></div></div></button>
+            <button id="pVoiceMute" class="ovr-pill on" onclick="togglePump('voice')"><div class="ovr-left"><div class="ovr-ico" id="icoVoice">🔊</div><div class="ovr-txt-wrap"><span class="ovr-txt" id="txtVoice">Voice Alerts</span><span class="ovr-sub" id="subVoice">Human Voice Active</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pTestVoice" class="ovr-pill" onclick="togglePump('testvoice')"><div class="ovr-left"><div class="ovr-ico">🎙️</div><div class="ovr-txt-wrap"><span class="ovr-txt">Test Speaker</span><span class="ovr-sub">Play Voice Sample</span></div></div></button>
+          </div>
+        </div>
+        <div class="sub-rules">
+          <label class="sub-chk"><input type="checkbox" id="chkAutoPH" checked onchange="updateSubAuto()"><span>Auto AI pH</span></label>
+          <label class="sub-chk"><input type="checkbox" id="chkAutoEC" checked onchange="updateSubAuto()"><span>Auto AI Nutrient</span></label>
+          <label class="sub-chk" style="color:#fde68a;"><input type="checkbox" id="chkSimMode" onchange="toggleSimMode()"><span>🧪 Test Sim Mode</span></label>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div>
+          <div class="panel-head"><div class="panel-title"><span style="color:#38bdf8;">📊</span><span>Live Telemetry Trend</span></div><button class="view-btn tnum" id="uptimeText" onclick="switchTab('timers')">Calibrate &amp; Timers →</button></div>
+          <div class="legend-row">
+            <div class="leg-item"><span class="leg-dot" style="background:#38bdf8;"></span>pH</div>
+            <div class="leg-item"><span class="leg-dot" style="background:#4ade80;"></span>EC</div>
+            <div class="leg-item"><span class="leg-dot" style="background:#f59e0b;"></span>Temp</div>
+            <div class="leg-item"><span class="leg-dot" style="background:#a855f7;"></span>Humidity</div>
+          </div>
+          <div class="canvas-wrap"><canvas id="trendCanvas"></canvas></div>
+        </div>
+        <div class="axis-time tnum"><span>History Window</span><span id="hwBadges">ADS1 • ADS2 • LCD</span><span>Now</span></div>
+      </div>
+    </div>
+  </main>
+  <section id="page-timers" class="page">
+    <div class="page-grid-2">
+      <div class="glass-panel">
+        <div class="panel-head"><div class="panel-title">🔬 Live Probe Monitor &amp; Calibration</div><span class="t-badge">LIVE SYNC</span></div>
+        <p class="panel-desc">Tingnan ang eksaktong live reading sa ibaba. I-type ang <b>Desired Result</b> (mula sa Bluelab meter o buffer solution) at i-tap ang Match button.</p>
+
+        <div class="live-cal-grid">
+          <div class="live-box">
+            <div class="live-box-lbl">LIVE pH PROBE</div>
+            <div class="live-box-val tnum"><span id="calLivePH">0.00</span> <small style="font-size:.75rem;color:#38bdf8;">pH</small></div>
+            <div class="live-box-sub tnum" id="calLivePhOff">Offset: 0.00</div>
+          </div>
+          <div class="live-box tds">
+            <div class="live-box-lbl">LIVE EC / TDS PROBE</div>
+            <div class="live-box-val tnum"><span id="calLiveEC">0.00</span> <small style="font-size:.75rem;color:#4ade80;">EC</small></div>
+            <div class="live-box-sub tnum"><span id="calLivePPM">0</span> PPM (700)</div>
+          </div>
+        </div>
+
+        <div style="margin:6px 0 8px 0;font-size:0.76rem;font-weight:800;color:#38bdf8;">🎯 Direct Match (Bluelab Style — Editable Desired Result)</div>
+        <div class="row">
+          <div class="fg"><label>Desired pH Result</label><input type="number" step="0.01" id="inDesPH" value="6.00"></div>
+          <div class="fg" style="display:flex;align-items:flex-end;"><button class="btn-neon btn-cyan" style="margin:0;" onclick="matchPH()">🎯 Match Live pH</button></div>
+        </div>
+        <div class="row">
+          <div class="fg"><label>Desired TDS Result (PPM x700)</label><input type="number" step="1" id="inDesPPM" value="987"></div>
+          <div class="fg" style="display:flex;align-items:flex-end;"><button class="btn-neon" style="margin:0;" onclick="matchTDS()">🎯 Match Live TDS</button></div>
+        </div>
+
+        <div style="margin:12px 0 8px 0;padding-top:10px;border-top:1px solid rgba(52,211,153,0.22);font-size:0.76rem;font-weight:800;color:#a7f3d0;">🧪 3-Point pH Buffer Calibration (4.01 / 6.86 / 9.18)</div>
+        <div class="row-3">
+          <div class="fg"><label>🔴 Acid</label><input type="number" step="0.01" id="inCalPhRef2" value="4.01"></div>
+          <div class="fg"><label>🟢 Neutral</label><input type="number" step="0.01" id="inCalPhRef1" value="6.86"></div>
+          <div class="fg"><label>🔵 Alkaline</label><input type="number" step="0.01" id="inCalPhRef3" value="9.18"></div>
+        </div>
+        <div class="row-3" style="margin-bottom:12px;">
+          <button class="btn-neon btn-red" style="margin:0;" onclick="calibrate('ph401')">Cal 4.01</button>
+          <button class="btn-neon" style="margin:0;" onclick="calibrate('ph686')">Cal 6.86</button>
+          <button class="btn-neon btn-blue" style="margin:0;" onclick="calibrate('ph918')">Cal 9.18</button>
+        </div>
+
+        <div style="margin:10px 0 8px 0;padding-top:10px;border-top:1px solid rgba(52,211,153,0.22);font-size:0.76rem;font-weight:800;color:#fde68a;">🌡️ SEN0244 Factor &amp; 0-5V Analog Transmitter Scale</div>
+        <div class="row">
+          <div class="fg"><label>EC Ref (mS/cm)</label><input type="number" step="0.01" id="inEcRef" value="1.41"></div>
+          <div class="fg"><label>EC K-Value Factor</label><input type="number" step="0.001" id="inCalEcK" value="1.000"></div>
+        </div>
+        <div class="row">
+          <div class="fg"><label>Water Temp Comp (°C)</label><input type="number" step="0.5" id="inWaterTemp" value="25.0"></div>
+          <div class="fg"><label>Analog Max V (2.5=10k Div)</label><input type="number" step="0.05" id="inSensMaxV" value="2.50"></div>
+        </div>
+        <div class="row">
+          <div class="fg"><label>Temp Min (°C)</label><input type="number" step="0.5" id="inCalTempMin" value="-40.0"></div>
+          <div class="fg"><label>Temp Max (°C)</label><input type="number" step="0.5" id="inCalTempMax" value="80.0"></div>
+        </div>
+        <button class="btn-neon btn-dark" onclick="saveManualCalibration()">💾 Save Calibration &amp; Analog Scale</button>
+      </div>
+
+      <div>
+        <div class="glass-panel" style="margin-bottom:14px;">
+          <div class="panel-head"><div class="panel-title">🌊 Reservoir Irrigation Pump Schedule</div><span class="t-badge tnum" id="resSchedBadge">AUTO</span></div>
+          <div class="row"><div class="fg"><label>Cycle ON (min)</label><input type="number" id="inResOnMin" value="30"></div><div class="fg"><label>Cycle OFF (min)</label><input type="number" id="inResOffMin" value="10"></div></div>
+          <div class="row"><div class="fg"><label>Continuous Start</label><input type="time" id="inResStart" value="09:30"></div><div class="fg"><label>Continuous End</label><input type="time" id="inResEnd" value="15:30"></div></div>
+          <button class="btn-neon" onclick="saveConfig()">💾 Save Reservoir Schedule &amp; Timers</button>
+        </div>
+
+        <div class="glass-panel" style="margin-bottom:14px;">
+          <div class="panel-head"><div class="panel-title">🚰 Hourly NO Valve Diverter &amp; Seq Test</div><span class="t-badge tnum" id="valveSchedBadge">60m</span></div>
+          <div class="row"><div class="fg"><label>Auto Test Interval (min)</label><input type="number" id="inValveInt" value="60"></div><div class="fg"><label>Valve Pre-Test Delay (sec)</label><input type="number" id="inValveDel" value="8"></div></div>
+          <div class="row"><div class="fg"><label>EC / pH Sampling (sec each)</label><input type="number" id="inValveTst" value="30"></div><div class="fg"><label>Max Dose Cycles (each)</label><input type="number" id="inMaxCycles" value="5"></div></div>
+          <button class="btn-neon" onclick="saveConfig()">💾 Save Valve Test Schedule</button>
+        </div>
+
+        <div class="glass-panel" style="margin-bottom:14px;">
+          <div class="panel-head"><div class="panel-title">⏱️ Dosing &amp; Climate Timers</div></div>
+          <div class="row"><div class="fg"><label>Sensor Read (sec)</label><input type="number" id="inSensSec"></div><div class="fg"><label>Nut A/B Dose (sec)</label><input type="number" id="inDose"></div></div>
+          <div class="row"><div class="fg"><label>pH UP (sec, 0=OFF)</label><input type="number" id="inPhUpDose"></div><div class="fg"><label>pH DOWN (sec, 0=OFF)</label><input type="number" id="inPhDnDose"></div></div>
+          <div class="row"><div class="fg"><label>Mixing (sec, 240=4m)</label><input type="number" id="inMix"></div><div class="fg"><label>Manual Lockout (min)</label><input type="number" id="inWait"></div></div>
+          <div class="row"><div class="fg"><label>Mist Spray (sec)</label><input type="number" id="inMistSec"></div><div class="fg"><label>Mist Cooldown (sec)</label><input type="number" id="inMistCool"></div></div>
+          <div class="row"><div class="fg"><label>Fan Override (sec)</label><input type="number" id="inFanSec"></div><div class="fg"><label>Telegram Interval (min)</label><input type="number" id="inTgInt"></div></div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="panel-head"><div class="panel-title">🎯 AI Target Thresholds &amp; Commercial Cloud</div></div>
+          <div class="row"><div class="fg"><label>EC Min (mS/cm)</label><input type="number" step="0.1" id="inEcMin"></div><div class="fg"><label>EC Max (mS/cm)</label><input type="number" step="0.1" id="inEcMax"></div></div>
+          <div class="row"><div class="fg"><label>pH Min</label><input type="number" step="0.1" id="inPhMin"></div><div class="fg"><label>pH Max</label><input type="number" step="0.1" id="inPhMax"></div></div>
+          <div class="row"><div class="fg"><label>Max Temp / Mist (°C)</label><input type="number" step="0.5" id="inTMist"></div><div class="fg"><label>Telegram Chat ID</label><input type="text" id="inTgChat"></div></div>
+          <div class="fg" style="margin-bottom:10px;"><label>Telegram Bot Token</label><input type="text" id="inTgToken" placeholder="Leave blank to keep current"></div>
+          <div class="fg" style="margin-bottom:10px;"><label>Firebase Realtime DB URL (Local Read-Only)</label><input type="text" id="inFbUrl" readonly></div>
+          <div class="fg" style="margin-bottom:10px;"><label>Firebase Web API Key (Local Read-Only)</label><input type="text" id="inFbApiKey" readonly></div>
+          <div class="row"><div class="fg"><label>Firebase Auth Email</label><input type="email" id="inFbEmail" readonly></div><div class="fg"><label>Firebase Auth Password</label><input type="password" id="inFbPass" placeholder="Edit via 192.168.4.1" readonly></div></div>
+          <button class="btn-neon" onclick="saveConfig()">💾 Save All Timers &amp; Schedule</button>
+          <button class="btn-neon btn-dark" onclick="sendTestReport()">📨 Send Telegram AI Report Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-crop" class="page">
+    <div class="glass-panel">
+      <div class="panel-head"><div class="panel-title">🌱 Log New Seed Sowing Batch</div><span class="t-badge">14d Box • 30–35d Harvest</span></div>
+      <div class="row"><div class="fg"><label>Batch Code</label><input type="text" id="bCode" placeholder="OLM-W1"></div><div class="fg"><label>Crop Variety</label><input type="text" id="bCrop" placeholder="Olmetie Lettuce"></div></div>
+      <div class="row"><div class="fg"><label>Date Sown</label><input type="date" id="bDate"></div><div class="fg"><label>Time Sown</label><input type="time" id="bTime"></div></div>
+      <div class="row"><div class="fg"><label>Quantity (Seedlings)</label><input type="number" id="bQty" placeholder="120"></div><div class="fg" style="display:flex;align-items:flex-end;"><button class="btn-neon" style="margin:0;" onclick="addBatch()">+ Save Seed Batch</button></div></div>
+
+      <div id="batchInspector" class="batch-inspector">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div style="font-size:0.9rem;font-weight:800;color:#4ade80;" id="biTitle">🔍 BATCH DETAILS</div><button onclick="document.getElementById('batchInspector').style.display='none'" style="background:none;border:none;color:#cbd5e1;font-size:0.82rem;font-weight:700;cursor:pointer;">✕ Close</button></div>
+        <div class="bi-progress-wrap"><div class="bi-progress-bar" id="biProgBar"></div></div>
+        <div class="bi-row"><span class="bi-lbl">Batch Code &amp; Crop:</span><span class="bi-val" id="biCrop">--</span></div>
+        <div class="bi-row"><span class="bi-lbl">Quantity Sown:</span><span class="bi-val tnum" id="biQty">--</span></div>
+        <div class="bi-row"><span class="bi-lbl">🌱 Date &amp; Time Sown:</span><span class="bi-val tnum" id="biSown">--</span></div>
+        <div class="bi-row"><span class="bi-lbl">📦 Transplant (Day 14):</span><span class="bi-val tnum" style="color:#38bdf8;" id="biTrans">--</span></div>
+        <div class="bi-row"><span class="bi-lbl">🥬 Harvest Start (Day 30):</span><span class="bi-val tnum" style="color:#4ade80;" id="biHarv30">--</span></div>
+        <div class="bi-row"><span class="bi-lbl">🏆 Full Harvest (Day 35):</span><span class="bi-val tnum" style="color:#fde68a;" id="biHarv35">--</span></div>
+        <div class="bi-row"><span class="bi-lbl">⏳ Current Stage:</span><span class="bi-val" id="biStatus">--</span></div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="batchTable">
+          <thead><tr><th>Batch Code</th><th>Crop</th><th>Qty</th><th>Stage (30–35d)</th><th style="text-align:right;">Action</th></tr></thead>
+          <tbody id="batchTbody"><tr><td colspan="5" style="text-align:center;padding:18px;color:#94a3b8;">No active crop batches logged yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section id="page-net" class="page">
+    <div class="page-grid-2">
+      <div>
+        <div class="glass-panel" style="margin-bottom:14px;">
+          <div class="panel-head"><div class="panel-title">☁️ Cloud Account &amp; Greenhouse Unit</div><span class="t-badge" id="cloudRoleBadge">CLOUD</span></div>
+          <p class="panel-desc">Signed in as: <b id="cloudUserEmail" style="color:#86efac;">--</b></p>
+          <div class="fg" style="margin-bottom:10px;"><label for="deviceSelect">Active Greenhouse Unit</label><select id="deviceSelect" onchange="switchCloudDevice()"></select></div>
+          <button class="btn-neon btn-red" onclick="lockSession()">🚪 Sign Out Cloud Account</button>
+        </div>
+
+        <div class="glass-panel">
+          <div class="panel-head"><div class="panel-title">🔐 Unit Device ID, Admin &amp; AP Hotspot</div></div>
+          <p class="panel-desc">Active Firebase Path: <code id="lblFbPath" style="color:#7dd3fc;">/SmartHydro/devices/HS_---</code></p>
+          <div class="fg" style="margin-bottom:10px;"><label>Unique Unit Device ID (Commercial Multi-Client)</label><input type="text" id="inDevId" placeholder="HS_FARM01"></div>
+          <div class="row"><div class="fg"><label>Admin Username</label><input type="text" id="inWebUser"></div><div class="fg"><label>New Admin Password</label><input type="password" id="inWebPass" placeholder="Blank = keep current"></div></div>
+          <div class="row"><div class="fg"><label>Hotspot AP SSID</label><input type="text" id="inApSsid"></div><div class="fg"><label>New AP Password (8+ chars)</label><input type="password" id="inApPass" placeholder="Blank = keep current"></div></div>
+          <button class="btn-neon" onclick="saveAdminAp()">🔐 Update Device ID, Admin &amp; AP</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="glass-panel" style="margin-bottom:14px;">
+          <div class="panel-head"><div class="panel-title">🌐 Connect to Farm WiFi Router</div><span class="t-badge tnum" id="wifiStatBadge">ONLINE</span></div>
+          <div id="wifiStatBox" class="tnum" style="padding:9px 11px;border-radius:11px;background:rgba(3,18,12,.85);border:1px solid rgba(52,211,153,.3);font-size:.75rem;color:#cbd5e1;margin-bottom:10px;font-weight:700;">📡 Router Status: Checking...</div>
+          <button class="btn-neon btn-dark" style="margin-bottom:10px;margin-top:0;" onclick="scanWifi()">📡 Scan Nearby WiFi Networks</button>
+          <div id="wifiList" style="max-height:150px;overflow-y:auto;border:1px solid rgba(52,211,153,0.3);border-radius:10px;margin-bottom:10px;"></div>
+          <div class="row"><div class="fg"><label>Router WiFi SSID</label><input type="text" id="inSsid"></div><div class="fg"><label>Router Password</label><input type="password" id="inPass"></div></div>
+          <button class="btn-neon" onclick="saveWifi()">🔗 Save &amp; Connect Router</button>
+        </div>
+
+        <div class="glass-panel" style="margin-bottom:14px;">
+          <div class="panel-head"><div class="panel-title">🎙️ Offline Voice MP3 Uploader</div><span class="t-badge tnum" id="vFsBadge">LOCAL ONLY</span></div>
+          <p class="panel-desc"><b>Priority:</b> Babasahin muna ng speaker ang na-upload na offline <code>.mp3</code>. Para mag-upload ng MP3 sa LittleFS, buksan ang local ESP32 IP habang nasa parehong Wi-Fi.</p>
+          <div class="fg" style="margin-bottom:10px;">
+            <label>Select Logic Voice Slot</label>
+            <select id="vSlot">
+              <option value="test.mp3">Test Speaker Sample (test.mp3)</option>
+              <option value="boot.mp3">System Boot Ready (boot.mp3)</option>
+              <option value="voice_on.mp3">Voice Alerts Enabled (voice_on.mp3)</option>
+              <option value="stop.mp3">Emergency Stop (stop.mp3)</option>
+              <option value="res_on.mp3">Reservoir Pump ON (res_on.mp3)</option>
+              <option value="res_off.mp3">Reservoir Pump OFF (res_off.mp3)</option>
+              <option value="valve_on.mp3">Solenoid Valve Manual ON (valve_on.mp3)</option>
+              <option value="valve_off.mp3">Solenoid Valve OFF (valve_off.mp3)</option>
+              <option value="valve_divert.mp3">Auto Test: Valve Diverting (valve_divert.mp3)</option>
+              <option value="test_ec.mp3">Auto Test: Testing EC (test_ec.mp3)</option>
+              <option value="test_ph.mp3">Auto Test: Testing pH (test_ph.mp3)</option>
+              <option value="ec_low.mp3">Auto EC Low -&gt; Dosing Nut A (ec_low.mp3)</option>
+              <option value="ec_ok.mp3">EC Target Reached -&gt; pH in 3s (ec_ok.mp3)</option>
+              <option value="ec_limit.mp3">EC Max Dose Limit Warning (ec_limit.mp3)</option>
+              <option value="ph_low.mp3">Auto pH Low -&gt; Dosing pH UP (ph_low.mp3)</option>
+              <option value="ph_high.mp3">Auto pH High -&gt; Dosing pH DOWN (ph_high.mp3)</option>
+              <option value="ph_limit.mp3">pH Max Dose Limit Warning (ph_limit.mp3)</option>
+              <option value="test_done.mp3">Water Test Complete / Optimal (test_done.mp3)</option>
+              <option value="retest_ec.mp3">Mixing Done -&gt; Retest EC (retest_ec.mp3)</option>
+              <option value="retest_ph.mp3">Mixing Done -&gt; Retest pH (retest_ph.mp3)</option>
+              <option value="dose_nuta.mp3">Dosing Nutrient A (dose_nuta.mp3)</option>
+              <option value="dose_nutb.mp3">Dosing Nutrient B (dose_nutb.mp3)</option>
+              <option value="dose_phup.mp3">Manual Dosing pH UP (dose_phup.mp3)</option>
+              <option value="dose_phdn.mp3">Manual Dosing pH DOWN (dose_phdn.mp3)</option>
+              <option value="mixing.mp3">Mixing Reservoir (mixing.mp3)</option>
+              <option value="mix_off.mp3">Mixer Turned OFF (mix_off.mp3)</option>
+              <option value="mix_done.mp3">Manual Mix Complete (mix_done.mp3)</option>
+              <option value="mist_on.mp3">Misting Pump Manual ON (mist_on.mp3)</option>
+              <option value="mist_auto.mp3">High Temp Auto Misting ON (mist_auto.mp3)</option>
+              <option value="mist_off.mp3">Misting Pump OFF / Cooled (mist_off.mp3)</option>
+              <option value="fan_on.mp3">Exhaust Fan ON (fan_on.mp3)</option>
+              <option value="fan_off.mp3">Exhaust Fan OFF (fan_off.mp3)</option>
+              <option value="cal_ok.mp3">Calibration Saved (cal_ok.mp3)</option>
+              <option value="batch_new.mp3">New Seed Batch Logged (batch_new.mp3)</option>
+              <option value="transplant.mp3">Day 14 Transplant Alert (transplant.mp3)</option>
+              <option value="harvest.mp3">Day 30 Harvest Ready Alert (harvest.mp3)</option>
+            </select>
+          </div>
+          <input type="file" id="vFile" accept=".mp3,audio/mpeg" style="display:none" onchange="voiceFilePicked()">
+          <button type="button" class="btn-neon btn-dark" style="margin-top:0;border-style:dashed;" onclick="document.getElementById('vFile').click()">📂 Tap to Pick .mp3 File</button>
+          <div id="vFileName" style="font-size:.73rem;color:#cbd5e1;margin:8px 0;text-align:center;word-break:break-all;">No MP3 selected</div>
+          <button type="button" id="vUpBtn" class="btn-neon" onclick="uploadVoiceMp3()">⬆️ Open Local ESP32 for MP3 Upload</button>
+          <div id="vStat" style="font-size:.74rem;color:#6ee7b7;margin-top:6px;text-align:center;font-weight:700;"></div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="panel-head"><div class="panel-title">📦 OTA Firmware Update</div></div>
+          <p class="panel-desc">Upload a compiled <code>.bin</code> firmware image over local Farm WiFi.</p>
+          <button class="btn-neon btn-dark" onclick="openOta()">☁️ Open Local OTA Firmware Uploader</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav id="bottomNav" class="bottom-nav">
+  <div class="nav-tab active" id="nav-dash" onclick="switchTab('dash')"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg><span>Dashboard</span></div>
+  <div class="nav-tab" id="nav-timers" onclick="switchTab('timers')"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Trends &amp; AI</span></div>
+  <div class="nav-tab" id="nav-crop" onclick="switchTab('crop')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Calendar</span></div>
+  <div class="nav-tab" id="nav-net" onclick="switchTab('net')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></div>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
