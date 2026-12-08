@@ -1,5 +1,14 @@
 const PPM_MULT = 700;
 
+/* Clear stale Firebase WebSocket failure flag left after switching from offline AP */
+try {
+  Object.keys(localStorage).forEach((k) => {
+    if (k.toLowerCase().includes("previous_websocket_failure")) {
+      localStorage.removeItem(k);
+    }
+  });
+} catch (_) {}
+
 /* Service Worker Registration */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -7,7 +16,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-/* Auto-remove Netlify floating badge/popups */
+/* Safe Netlify badge cleaner (NEVER touches Firebase iframes) */
 function scrubInjectedPopups() {
   const keep = new Set([
     document.getElementById("toastBox"),
@@ -19,7 +28,8 @@ function scrubInjectedPopups() {
     if (keep.has(el) || el.tagName === "SCRIPT") return;
     const txt = (el.textContent || "").toLowerCase();
     const idCls = `${el.id || ""} ${el.className || ""}`.toLowerCase();
-    if (txt.includes("powered by netlify") || idCls.includes("netlify") || el.tagName === "IFRAME") {
+    const src = (el.getAttribute && el.getAttribute("src") ? el.getAttribute("src") : "").toLowerCase();
+    if (txt.includes("powered by netlify") || idCls.includes("netlify") || src.includes("netlify")) {
       el.remove();
     }
   });
@@ -29,6 +39,9 @@ new MutationObserver(scrubInjectedPopups).observe(document.body, { childList: tr
 
 /* Firebase Init */
 const cfg = window.SMARTHYDRO_CONFIG || {};
+if (!cfg.FIREBASE_API_KEY || !cfg.FIREBASE_URL) {
+  console.error("Missing SMARTHYDRO_CONFIG in config.js");
+}
 firebase.initializeApp({
   apiKey: cfg.FIREBASE_API_KEY,
   databaseURL: cfg.FIREBASE_URL,
@@ -42,6 +55,7 @@ let firstLoad = true;
 let activeTab = "dash";
 let currentDeviceId = null;
 let activeRef = null;
+let loadingDevices = false;
 let lastData = null;
 let lastUptime = null;
 let lastBeatAt = 0;
@@ -118,7 +132,7 @@ function setBtn(id, on, lk) {
   e.classList.toggle("locked", !!lk && !on);
 }
 
-/* Smooth 4-Line Telemetry Chart (Exact v11.1 Canvas) */
+/* Smooth 4-Line Telemetry Chart */
 function drawSmoothWave(ctx, arr, col, w, h) {
   if (arr.length < 2) return;
   ctx.save();
@@ -206,6 +220,7 @@ async function doLogin() {
 
 function lockSession() {
   detachDevice();
+  currentDeviceId = null;
   auth.signOut();
   document.getElementById("lPass").value = "";
   document.getElementById("loginOverlay").style.display = "flex";
@@ -254,7 +269,11 @@ function inspectBatch(idx) {
 }
 
 function renderBatches(list) {
-  cachedBatches = Array.isArray(list) ? list : [];
+  cachedBatches = Array.isArray(list)
+    ? list.filter(Boolean)
+    : list && typeof list === "object"
+    ? Object.values(list).filter(Boolean)
+    : [];
   const tb = document.getElementById("batchTbody");
   if (!tb) return;
   if (!cachedBatches.length) {
@@ -295,7 +314,7 @@ function delBatch(id) {
   sendCmd({ delBatch: id }, "🗑️ Batch removal sent to ESP32");
 }
 
-/* Telemetry Renderer (Exact v11.1 Mapping) */
+/* Live Connection Indicator */
 function updateConnIndicator() {
   const wDot = document.getElementById("connDot");
   const isLive = lastBeatAt && (Date.now() - lastBeatAt) / 1000 < 35;
@@ -321,6 +340,9 @@ function renderStatus(d) {
   updateConnIndicator();
 
   const ph = Number(d.ph || 0), ec = Number(d.ec || 0), temp = Number(d.temp || 0), hum = Number(d.hum || 0);
+  const phMin = Number(d.phMin ?? 5.5), phMax = Number(d.phMax ?? 6.5);
+  const ecMin = Number(d.ecMin ?? 1.2), ecMax = Number(d.ecMax ?? 1.5);
+  const tMist = Number(d.tMist ?? 30);
   const ppm = Math.round(ec * PPM_MULT);
   const dev = d.deviceId || currentDeviceId || "HS_---";
   lastLocked = !!d.locked;
@@ -342,9 +364,9 @@ function renderStatus(d) {
 
   document.getElementById("statePill").innerText = d.stateText || "AUTO AI READY";
   document.getElementById("alertText").innerText = d.alert || "Optimal conditions for healthy growth.";
-  document.getElementById("lblPH").innerText = Number(d.phMin || 5.5).toFixed(1) + "–" + Number(d.phMax || 6.5).toFixed(1);
-  document.getElementById("lblEC").innerText = Number(d.ecMin || 1.2).toFixed(1) + "–" + Number(d.ecMax || 1.5).toFixed(1) + " mS/cm";
-  document.getElementById("lblMist").innerText = Number(d.tMist || 30).toFixed(0);
+  document.getElementById("lblPH").innerText = phMin.toFixed(1) + "–" + phMax.toFixed(1);
+  document.getElementById("lblEC").innerText = ecMin.toFixed(1) + "–" + ecMax.toFixed(1) + " mS/cm";
+  document.getElementById("lblMist").innerText = tMist.toFixed(0);
   document.getElementById("uptimeText").innerText = fmtUptime(d.uptime || 0);
 
   const hb = document.getElementById("hwBadges");
@@ -383,9 +405,9 @@ function renderStatus(d) {
   }
 
   const hW = d.adsOk || d.simMode, hA = d.dhtOk || d.simMode;
-  const pOk = hW && ph >= d.phMin && ph <= d.phMax;
-  const eOk = hW && ec >= d.ecMin && ec <= d.ecMax;
-  const tOk = hA && temp > -35 && temp < d.tMist;
+  const pOk = hW && ph >= phMin && ph <= phMax;
+  const eOk = hW && ec >= ecMin && ec <= ecMax;
+  const tOk = hA && temp > -35 && temp < tMist;
 
   document.getElementById("tagPH").innerText = !hW ? "No Probe" : pOk ? "Optimal" : "Adjusting";
   document.getElementById("tagPH").className = pOk ? "t-badge" : "t-badge warn";
@@ -415,7 +437,6 @@ function renderStatus(d) {
   lb.innerText = d.locked ? "🔒 Locked (" + (d.remSec || 0) + "s)" : "🔒 Unlocked";
   lb.className = d.locked ? "unlock-pill locked tnum" : "unlock-pill tnum";
 
-  /* Keep optimistic switch state briefly while ESP32 executes (5s sync cycle) */
   if (Date.now() - lastTapAt > 6500) {
     setBtn("pResPump", pumps.respump, false);
     setBtn("pValve", vOn, d.locked);
@@ -474,11 +495,11 @@ function renderStatus(d) {
     document.getElementById("inMistCool").value = d.mistCool ?? 60;
     document.getElementById("inFanSec").value = d.fanSec ?? 180;
     document.getElementById("inTgInt").value = d.tgIntMin ?? 20;
-    document.getElementById("inEcMin").value = d.ecMin ?? 1.2;
-    document.getElementById("inEcMax").value = d.ecMax ?? 1.5;
-    document.getElementById("inPhMin").value = d.phMin ?? 5.5;
-    document.getElementById("inPhMax").value = d.phMax ?? 6.5;
-    document.getElementById("inTMist").value = d.tMist ?? 30;
+    document.getElementById("inEcMin").value = ecMin;
+    document.getElementById("inEcMax").value = ecMax;
+    document.getElementById("inPhMin").value = phMin;
+    document.getElementById("inPhMax").value = phMax;
+    document.getElementById("inTMist").value = tMist;
     document.getElementById("inTgChat").value = d.tgChat || "";
     document.getElementById("inTgToken").value = "";
     document.getElementById("inFbUrl").value = d.fbUrl || "";
@@ -492,7 +513,7 @@ function renderStatus(d) {
   }
 }
 
-/* Override & Control Actions (Exact ESP32 Cloud Command Protocol) */
+/* Override & Control Actions */
 function togglePump(n) {
   tapSeq++;
   lastTapAt = Date.now();
@@ -654,7 +675,7 @@ function openOta() {
   window.open("http://" + ip, "_blank");
 }
 
-/* Device Listener & Multi-Unit Selector */
+/* Device Listener & Auto-Reconnect Engine */
 function detachDevice() {
   if (activeRef) { activeRef.off(); activeRef = null; }
   lastUptime = null;
@@ -677,44 +698,82 @@ function switchCloudDevice() {
 }
 
 async function loadUserDevices(user) {
+  if (!user || loadingDevices) return;
+  loadingDevices = true;
   const sel = document.getElementById("deviceSelect");
-  sel.innerHTML = "";
-  let isAdmin = false;
+  sel.innerHTML = '<option value="">Loading units...</option>';
   try {
-    const aSnap = await db.ref(`SmartHydro/admins/${user.uid}`).once("value");
-    isAdmin = aSnap.val() === true;
-  } catch (_) {}
-  document.getElementById("cloudRoleBadge").innerText = isAdmin ? "ADMIN" : "USER";
-
-  let deviceMap = {};
-  try {
-    const uSnap = await db.ref(`SmartHydro/users/${user.uid}/devices`).once("value");
-    deviceMap = uSnap.val() || {};
-  } catch (_) {}
-
-  if (Object.keys(deviceMap).length === 0 && isAdmin) {
+    let isAdmin = false;
     try {
-      const allSnap = await db.ref("SmartHydro/devices").once("value");
-      Object.keys(allSnap.val() || {}).forEach((id) => (deviceMap[id] = id));
+      const aSnap = await db.ref(`SmartHydro/admins/${user.uid}`).once("value");
+      isAdmin = aSnap.val() === true;
     } catch (_) {}
-  }
+    document.getElementById("cloudRoleBadge").innerText = isAdmin ? "ADMIN" : "USER";
 
-  const ids = Object.keys(deviceMap);
-  if (!ids.length) {
-    const opt = document.createElement("option");
-    opt.value = "";
-    opt.textContent = "No greenhouse assigned";
-    sel.appendChild(opt);
-    return;
+    let deviceMap = {};
+    try {
+      const uSnap = await db.ref(`SmartHydro/users/${user.uid}/devices`).once("value");
+      deviceMap = uSnap.val() || {};
+    } catch (_) {}
+
+    if (Object.keys(deviceMap).length === 0 && isAdmin) {
+      try {
+        const allSnap = await db.ref("SmartHydro/devices").once("value");
+        Object.keys(allSnap.val() || {}).forEach((id) => (deviceMap[id] = id));
+      } catch (_) {}
+    }
+
+    sel.innerHTML = "";
+    const ids = Object.keys(deviceMap);
+    if (!ids.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "No greenhouse assigned";
+      sel.appendChild(opt);
+      document.getElementById("connText").innerText = "No assigned unit";
+      return;
+    }
+    ids.forEach((id) => {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = `${deviceMap[id]} (${id})`;
+      sel.appendChild(opt);
+    });
+    listenToDevice(ids[0]);
+  } catch (err) {
+    showToast("⚠️ Reconnect needed: " + err.message, "warn");
+  } finally {
+    loadingDevices = false;
   }
-  ids.forEach((id) => {
-    const opt = document.createElement("option");
-    opt.value = id;
-    opt.textContent = `${deviceMap[id]} (${id})`;
-    sel.appendChild(opt);
-  });
-  listenToDevice(ids[0]);
 }
+
+/* Auto-recover when switching back from offline ESP32 AP to Home Wi-Fi / Mobile Data */
+function forceReconnectCloud() {
+  try {
+    db.goOffline();
+    setTimeout(() => {
+      db.goOnline();
+      if (auth.currentUser && !currentDeviceId) {
+        loadUserDevices(auth.currentUser);
+      }
+    }, 300);
+  } catch (_) {}
+}
+
+window.addEventListener("online", forceReconnectCloud);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && auth.currentUser) {
+    if (!currentDeviceId || !lastBeatAt || (Date.now() - lastBeatAt) / 1000 > 30) {
+      forceReconnectCloud();
+    }
+  }
+});
+
+db.ref(".info/connected").on("value", (snap) => {
+  if (snap.val() === true && auth.currentUser && !currentDeviceId) {
+    loadUserDevices(auth.currentUser);
+  }
+});
 
 auth.onAuthStateChanged((user) => {
   if (user) {
@@ -723,6 +782,7 @@ auth.onAuthStateChanged((user) => {
     loadUserDevices(user);
   } else {
     detachDevice();
+    currentDeviceId = null;
     document.getElementById("loginOverlay").style.display = "flex";
   }
 });
