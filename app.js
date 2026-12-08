@@ -16,7 +16,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-/* Safe Netlify badge cleaner (NEVER touches Firebase iframes) */
+/* Smart Netlify badge cleaner (removes visible floating widget, protects hidden Firebase iframes) */
 function scrubInjectedPopups() {
   const keep = new Set([
     document.getElementById("toastBox"),
@@ -25,17 +25,55 @@ function scrubInjectedPopups() {
     document.getElementById("bottomNav")
   ]);
   Array.from(document.body.children).forEach((el) => {
-    if (keep.has(el) || el.tagName === "SCRIPT") return;
+    if (keep.has(el) || el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.tagName === "LINK") return;
+
     const txt = (el.textContent || "").toLowerCase();
-    const idCls = `${el.id || ""} ${el.className || ""}`.toLowerCase();
+    const idCls = `${el.id || ""} ${typeof el.className === "string" ? el.className : ""}`.toLowerCase();
     const src = (el.getAttribute && el.getAttribute("src") ? el.getAttribute("src") : "").toLowerCase();
-    if (txt.includes("powered by netlify") || idCls.includes("netlify") || src.includes("netlify")) {
+
+    /* Never touch Firebase / Google hidden communication iframes */
+    if (
+      src.includes("firebase") ||
+      src.includes("firebasedatabase") ||
+      src.includes("google") ||
+      src.includes("gstatic")
+    ) {
+      return;
+    }
+
+    const cs = window.getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const isVisibleBox =
+      cs.display !== "none" &&
+      cs.visibility !== "hidden" &&
+      cs.opacity !== "0" &&
+      rect.width >= 20 &&
+      rect.height >= 20;
+
+    if (el.tagName === "IFRAME" && !isVisibleBox) return;
+
+    const isVisibleIframe = el.tagName === "IFRAME" && isVisibleBox;
+    const isForeignFixedWidget = cs.position === "fixed" && isVisibleBox;
+    const isForeignShadowHost = Boolean(el.shadowRoot);
+
+    if (
+      txt.includes("powered by netlify") ||
+      idCls.includes("netlify") ||
+      src.includes("netlify") ||
+      isVisibleIframe ||
+      isForeignFixedWidget ||
+      isForeignShadowHost
+    ) {
       el.remove();
     }
   });
 }
 scrubInjectedPopups();
-new MutationObserver(scrubInjectedPopups).observe(document.body, { childList: true, subtree: false });
+new MutationObserver(() => setTimeout(scrubInjectedPopups, 50)).observe(document.body, {
+  childList: true,
+  subtree: false
+});
+setInterval(scrubInjectedPopups, 2000);
 
 /* Firebase Init */
 const cfg = window.SMARTHYDRO_CONFIG || {};
