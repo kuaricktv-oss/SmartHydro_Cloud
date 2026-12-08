@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "SmartHydro Cloud",
+  "name": "SmartHydro Pro S3",
   "short_name": "SmartHydro",
-  "description": "Smart Hydroponic Greenhouse Monitoring Dashboard",
+  "description": "SmartHydro Pro S3 Cloud Greenhouse Controller",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#06130d",
+  "theme_color": "#06130d",
   "icons": [
     {
       "src": "/icon-512.png",
