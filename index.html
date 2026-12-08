@@ -2,104 +2,358 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>SmartHydro Cloud</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#06130d" />
+  <title>SmartHydro Pro S3</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-512.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <section id="loginView" class="card login-card">
-      <div class="brand">
-        <img src="icon-512.png" alt="SmartHydro Logo" />
-        <div>
-          <h1>SmartHydro Cloud</h1>
-          <p>Greenhouse Monitoring Dashboard</p>
-        </div>
-      </div>
-      <form id="loginForm">
-        <label for="emailInput">Email</label>
-        <input id="emailInput" type="email" placeholder="SmartHydro@Admin.com" required />
-
-        <label for="passInput">Password</label>
-        <input id="passInput" type="password" placeholder="Enter password" required />
-
-        <button id="loginBtn" type="submit">Sign In</button>
-        <div id="loginErr" class="err"></div>
-      </form>
-    </section>
-
-    <section id="dashView" class="hidden">
-      <header class="topbar">
-        <div>
-          <h2>SmartHydro Cloud</h2>
-          <div class="sub">
-            <span id="userEmail"></span>
-            <span id="adminBadge" class="pill admin hidden">ADMIN</span>
+  <div id="appRoot">
+    <!-- LOGIN SCREEN -->
+    <section id="loginView" class="login-wrap">
+      <div class="login-card">
+        <div class="brand-head">
+          <div class="logo-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </div>
+          <div>
+            <h1>SmartHydro Pro S3</h1>
+            <p>Cloud Telemetry &amp; Hydroponic Control</p>
           </div>
         </div>
-        <button id="logoutBtn" class="btn-sm" type="button">Logout</button>
+        <form id="loginForm">
+          <label class="field-label" for="emailInput">Firebase Email</label>
+          <input id="emailInput" class="field-input" type="email" placeholder="SmartHydro@Admin.com" required />
+
+          <label class="field-label" for="passInput">Password</label>
+          <input id="passInput" class="field-input" type="password" placeholder="Enter password" required />
+
+          <button id="loginBtn" class="btn-primary" type="submit">Sign In to Cloud</button>
+          <div id="loginErr" class="err-msg"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- MAIN APP VIEW -->
+    <section id="appView" class="hidden">
+      <header class="top-header">
+        <div class="title-wrap">
+          <div class="logo-box" style="width:40px;height:40px;border-radius:12px;">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </div>
+          <div class="title-text">
+            <h2 id="headerTitle">SmartHydro Pro S3</h2>
+            <div class="subline" id="headerSub">Dual ADS1115 + LCD2004 • Cloud Sync</div>
+          </div>
+        </div>
+
+        <div class="icon-actions">
+          <button id="voiceBtn" class="icon-btn amber" type="button" title="Voice Status">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 1 0-12 0v5l-2 2v1h16v-1l-2-2z"/></svg>
+          </button>
+          <button id="notifBtn" class="icon-btn" type="button" title="Alerts">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="alertCount" class="badge-count hidden">1</span>
+          </button>
+          <button id="topLockBtn" class="icon-btn" type="button" title="Lock State">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+          <button id="profileBtn" class="icon-btn profile" type="button" title="Account & Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.33 0-8 2.17-8 5v1h16v-1c0-2.83-3.67-5-8-5z"/></svg>
+          </button>
+        </div>
       </header>
 
-      <div class="card">
-        <div class="row" style="margin-bottom: 8px;">
-          <span class="metric-title">Greenhouse Unit</span>
-          <span id="livePill" class="pill warn">CONNECTING...</span>
+      <div class="pill-bar">
+        <div class="net-pill">
+          <span id="liveDot" class="live-dot stale"></span>
+          <span id="wifiBadge">Connecting...</span>
         </div>
-        <select id="deviceSelect"></select>
-        <div class="row" style="margin-top: 10px;">
-          <span id="stateText" style="font-size: 0.9rem; font-weight: 600;">Waiting for telemetry...</span>
-          <span id="simBadge" class="pill warn hidden">SIM MODE</span>
-        </div>
-        <div id="alertBox" class="alert-box hidden"></div>
-      </div>
-
-      <div class="grid">
-        <div id="ecCard" class="card metric">
-          <div class="metric-title">EC (mS/cm)</div>
-          <div id="ecVal" class="metric-val">--</div>
-          <div id="ecRange" class="metric-sub">Target: --</div>
-        </div>
-        <div id="phCard" class="card metric">
-          <div class="metric-title">pH Level</div>
-          <div id="phVal" class="metric-val">--</div>
-          <div id="phRange" class="metric-sub">Target: --</div>
-        </div>
-        <div class="card metric">
-          <div class="metric-title">Temperature</div>
-          <div id="tempVal" class="metric-val">--</div>
-          <div id="mistInfo" class="metric-sub">Mist at: --</div>
-        </div>
-        <div class="card metric">
-          <div class="metric-title">Humidity</div>
-          <div id="humVal" class="metric-val">--</div>
-          <div id="aqiInfo" class="metric-sub">AQI: --</div>
+        <div class="state-pill">
+          <span>⚡</span>
+          <span id="statePillText">WAITING...</span>
         </div>
       </div>
 
-      <div class="card">
-        <div class="metric-title" style="margin-bottom: 10px;">Reservoir &amp; Automation</div>
-        <div class="info-list">
-          <div class="row"><span>Reservoir Status</span><strong id="resStatus">--</strong></div>
-          <div class="row"><span>Valve Schedule</span><strong id="resSched">--</strong></div>
-          <div class="row"><span>Next Auto Test</span><strong id="nextTest">--</strong></div>
+      <!-- TAB 1: DASHBOARD -->
+      <div id="tabDashboard">
+        <div class="hero-banner">
+          <div class="hero-left">
+            <div class="hero-icon">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div id="bannerTitle" class="hero-title">Connecting to SmartHydro Cloud...</div>
+              <div id="bannerSub" class="hero-sub">⚡ Waiting for live telemetry</div>
+            </div>
+          </div>
+          <div class="hero-check">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
         </div>
-        <div id="autoBadges" class="badges"></div>
+
+        <div class="sensor-grid">
+          <div class="s-card s-ph">
+            <div class="s-head">
+              <div class="s-name"><span class="s-ico">💧</span>Acidity (pH)</div>
+              <span id="phTag" class="tag tag-warn">--</span>
+            </div>
+            <div class="s-val-row">
+              <div><span id="phVal" class="s-val">--</span><span class="s-unit">pH</span></div>
+            </div>
+            <div class="s-foot">
+              <span id="phTarget">Target: --</span>
+              <span>3-Pt Cal</span>
+            </div>
+          </div>
+
+          <div class="s-card s-ec">
+            <div class="s-head">
+              <div class="s-name"><span class="s-ico">🧪</span>Nutrient EC</div>
+              <span id="ecTag" class="tag tag-warn">--</span>
+            </div>
+            <div class="s-val-row">
+              <div><span id="ecVal" class="s-val">--</span><span class="s-unit">EC</span></div>
+              <span id="ppmTag" class="tag tag-ppm">-- PPM</span>
+            </div>
+            <div class="s-foot">
+              <span id="ecTarget">Target: --</span>
+            </div>
+          </div>
+
+          <div class="s-card s-temp">
+            <div class="s-head">
+              <div class="s-name"><span class="s-ico">🌡️</span>Temperature</div>
+              <span id="tempTag" class="tag tag-good">--</span>
+            </div>
+            <div class="s-val-row">
+              <div><span id="tempVal" class="s-val">--</span><span class="s-unit">°C</span></div>
+            </div>
+            <div class="s-foot">
+              <span id="mistTrigger">Mist Trigger: --</span>
+            </div>
+          </div>
+
+          <div class="s-card s-hum">
+            <div class="s-head">
+              <div class="s-name"><span class="s-ico">💦</span>Air Humidity</div>
+              <span id="humTag" class="tag tag-good">--</span>
+            </div>
+            <div class="s-val-row">
+              <div><span id="humVal" class="s-val">--</span><span class="s-unit">% RH</span></div>
+            </div>
+            <div class="s-foot">
+              <span id="aqiText">Room Air: --</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title">⚡ Smart Override &amp; Voice Speaker</div>
+            <button id="lockStatusBtn" class="lock-pill" type="button">🔒 Locked</button>
+          </div>
+          <div class="panel-desc">
+            Tap <strong>Reservoir Irrigation Pump</strong> to toggle ON/OFF. Tap <strong>Test EC → pH Now</strong> to run isolated EC first, then pH after 3s.
+          </div>
+
+          <div id="tileRes" class="ctrl-tile wide" data-cmd="reservoir">
+            <div class="ctrl-left">
+              <div class="ctrl-ico">🌊</div>
+              <div class="ctrl-text">
+                <div class="ctrl-name">Reservoir Irrigation Pump (Dilig)</div>
+                <div id="resSub" class="ctrl-sub">Loading schedule...</div>
+              </div>
+            </div>
+            <div class="switch"></div>
+          </div>
+
+          <div class="ctrl-grid">
+            <div id="tileValve" class="ctrl-tile" data-cmd="valve">
+              <div class="ctrl-left">
+                <div class="ctrl-ico">🔀</div>
+                <div class="ctrl-text">
+                  <div class="ctrl-name">NO Valve Diverter</div>
+                  <div id="valveSub" class="ctrl-sub">MAIN OPEN • Next: --</div>
+                </div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div id="tileTest" class="ctrl-tile" data-cmd="testNow">
+              <div class="ctrl-left">
+                <div class="ctrl-ico">🧪</div>
+                <div class="ctrl-text">
+                  <div class="ctrl-name">Test EC → pH Now</div>
+                  <div class="ctrl-sub">EC (30s) → 3s → pH (30s)</div>
+                </div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div id="tileNutA" class="ctrl-tile" data-cmd="nutA">
+              <div class="ctrl-left">
+                <div class="ctrl-ico">💙</div>
+                <div class="ctrl-text">
+                  <div class="ctrl-name">Nutrient A</div>
+                  <div id="nutASub" class="ctrl-sub">Auto Mix → Nut B (3s)</div>
+                </div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div id="tileNutB" class="ctrl-tile" data-cmd="nutB">
+              <div class="ctrl-left">
+                <div class="ctrl-ico">🌱</div>
+                <div class="ctrl-text">
+                  <div class="ctrl-name">Nutrient B</div>
+                  <div id="nutBSub" class="ctrl-sub">Auto Mix → Nut A (3s)</div>
+                </div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div id="tilePhUp" class="ctrl-tile" data-cmd="phUp">
+              <div class="ctrl-left">
+                <div class="ctrl-ico">⬆️</div>
+                <div class="ctrl-text">
+                  <div class="ctrl-name">pH UP Dose</div>
+                  <div id="phUpSub" class="ctrl-sub">Alkaline Burst (3s)</div>
+                </div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div id="tilePhDn" class="ctrl-tile" data-cmd="phDn">
+              <div class="ctrl-left">
+                <div class="ctrl-ico">⬇️</div>
+                <div class="ctrl-text">
+                  <div class="ctrl-name">pH DOWN Dose</div>
+                  <div id="phDnSub" class="ctrl-sub">Acidic Burst (3s)</div>
+                </div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div id="tileMixer" class="ctrl-tile" data-cmd="mixer">
+              <div class="ctrl-left">
+                <div class="ctrl-ico">🌀</div>
+                <div class="ctrl-text">
+                  <div class="ctrl-name">Water Mixer</div>
+                  <div class="ctrl-sub">Reservoir Circulation</div>
+                </div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div id="tileMist" class="ctrl-tile" data-cmd="mist">
+              <div class="ctrl-left">
+                <div class="ctrl-ico">💨</div>
+                <div class="ctrl-text">
+                  <div class="ctrl-name">Misting Pump</div>
+                  <div class="ctrl-sub">Canopy Cooling</div>
+                </div>
+              </div>
+              <div class="switch"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="metric-title" style="margin-bottom: 10px;">Device Health</div>
-        <div class="info-list">
-          <div class="row"><span>Wi-Fi Network</span><strong id="wifiInfo">--</strong></div>
-          <div class="row"><span>Local IP</span><strong id="ipInfo">--</strong></div>
-          <div class="row"><span>Uptime</span><strong id="uptimeInfo">--</strong></div>
-          <div class="row"><span>Sensors</span><strong id="sensorHealth">--</strong></div>
+      <!-- TAB 2: TRENDS & AI -->
+      <div id="tabTrends" class="hidden">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title">📈 Live Session Trends (EC &amp; pH)</div>
+            <span id="sampleCount" class="tag tag-good">0 pts</span>
+          </div>
+          <div class="chart-box">
+            <svg id="trendSvg" width="100%" height="100%" viewBox="0 0 320 120" preserveAspectRatio="none"></svg>
+          </div>
+          <div style="display:flex;gap:14px;font-size:0.74rem;color:#94a3b8;">
+            <span><strong style="color:#4ade80;">●</strong> Nutrient EC</span>
+            <span><strong style="color:#38bdf8;">●</strong> Acidity pH</span>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title">🤖 SmartHydro AI Insights</div>
+          </div>
+          <div id="aiInsightsList">
+            <div class="ai-item">Collecting live sensor telemetry...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CALENDAR / SCHEDULE -->
+      <div id="tabCalendar" class="hidden">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title">📅 Reservoir &amp; Automation Schedule</div>
+          </div>
+          <div class="info-row"><span>Irrigation Status</span><strong id="calResStatus">--</strong></div>
+          <div class="info-row"><span>Daily Window</span><strong id="calWindow">--</strong></div>
+          <div class="info-row"><span>Cycle Timing</span><strong id="calCycle">--</strong></div>
+          <div class="info-row"><span>Next Auto Test</span><strong id="calNextTest">--</strong></div>
+          <div class="info-row"><span>Mix Duration</span><strong id="calMix">--</strong></div>
+          <div class="info-row"><span>Misting Trigger / Duration</span><strong id="calMist">--</strong></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SETTINGS -->
+      <div id="tabSettings" class="hidden">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-title">🌿 Greenhouse Unit &amp; Account</div>
+            <span id="adminBadge" class="tag tag-good hidden">ADMIN</span>
+          </div>
+          <label class="field-label" for="deviceSelect">Active Greenhouse</label>
+          <select id="deviceSelect" class="field-select"></select>
+          <div class="info-row" style="margin-top:10px;"><span>Signed In As</span><strong id="userEmail">--</strong></div>
+          <div class="info-row"><span>Wi-Fi SSID</span><strong id="setWifi">--</strong></div>
+          <div class="info-row"><span>Local IP</span><strong id="setIp">--</strong></div>
+          <div class="info-row"><span>Uptime</span><strong id="setUptime">--</strong></div>
+          <div class="info-row"><span>Hardware Sensors</span><strong id="setSensors">--</strong></div>
+          <button id="logoutBtn" class="btn-danger" type="button">Sign Out</button>
         </div>
       </div>
     </section>
   </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="Dashboard" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-tab="Trends" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Trends &amp; AI</span>
+      </button>
+      <button class="nav-btn" data-tab="Calendar" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Calendar</span>
+      </button>
+      <button class="nav-btn" data-tab="Settings" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
