@@ -1,4 +1,4 @@
-const CACHE_NAME = "smarthydro-v5";
+const CACHE_NAME = "smarthydro-v6";
 const ASSETS = [
   "./",
   "./index.html",
