@@ -1,23 +1,23 @@
 {
-  "id": "/",
+  "id": "/SmartHydro_Cloud/",
   "name": "SmartHydro Pro S3",
   "short_name": "SmartHydro",
-  "description": "SmartHydro Pro S3 Cloud Greenhouse Controller",
-  "start_url": "/",
-  "scope": "/",
+  "description": "ESP32-S3 Commercial Hydroponic Telemetry & AI Automation",
+  "start_url": "/SmartHydro_Cloud/",
+  "scope": "/SmartHydro_Cloud/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#06130d",
-  "theme_color": "#06130d",
+  "background_color": "#020c06",
+  "theme_color": "#020c06",
   "icons": [
     {
-      "src": "/icon-512.png",
+      "src": "/SmartHydro_Cloud/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/SmartHydro_Cloud/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
