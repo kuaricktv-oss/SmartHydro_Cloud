@@ -31,7 +31,6 @@ function scrubInjectedPopups() {
     const idCls = `${el.id || ""} ${typeof el.className === "string" ? el.className : ""}`.toLowerCase();
     const src = (el.getAttribute && el.getAttribute("src") ? el.getAttribute("src") : "").toLowerCase();
 
-    /* Never touch Firebase / Google hidden communication iframes */
     if (
       src.includes("firebase") ||
       src.includes("firebasedatabase") ||
@@ -168,6 +167,36 @@ function setBtn(id, on, lk) {
   if (!e) return;
   e.classList.toggle("on", !!on);
   e.classList.toggle("locked", !!lk && !on);
+}
+
+/* Digital Thermometer & Hygrometer Gauge Updater */
+function updateClimateGauges(temp, hum, tFanOn, tFanOff) {
+  const fill = document.getElementById("tempFill");
+  const bulb = document.getElementById("tempBulb");
+  const mistLn = document.getElementById("tempMistLine");
+  if (fill && bulb) {
+    const tC = Math.max(0, Math.min(50, Number(temp) || 0));
+    const barH = 6 + (tC / 50) * 66;
+    const barY = 84 - barH;
+    const tOn = Number(tFanOn ?? 29);
+    const tOff = Number(tFanOff ?? 27);
+    fill.setAttribute("y", barY.toFixed(1));
+    fill.setAttribute("height", barH.toFixed(1));
+    const col = tC >= tOn ? "#ef4444" : tC > tOff ? "#f59e0b" : "#22c55e";
+    fill.setAttribute("fill", col);
+    bulb.setAttribute("fill", col);
+    if (mistLn) {
+      const mY = 84 - (6 + (Math.max(0, Math.min(50, tOn)) / 50) * 66);
+      mistLn.setAttribute("y1", mY.toFixed(1));
+      mistLn.setAttribute("y2", mY.toFixed(1));
+    }
+  }
+  const needle = document.getElementById("humNeedle");
+  if (needle) {
+    const hC = Math.max(0, Math.min(100, Number(hum) || 0));
+    const deg = -120 + (hC / 100) * 240;
+    needle.setAttribute("transform", `rotate(${deg.toFixed(1)} 70 59)`);
+  }
 }
 
 /* Smooth 4-Line Telemetry Chart */
@@ -380,7 +409,10 @@ function renderStatus(d) {
   const ph = Number(d.ph || 0), ec = Number(d.ec || 0), temp = Number(d.temp || 0), hum = Number(d.hum || 0);
   const phMin = Number(d.phMin ?? 5.5), phMax = Number(d.phMax ?? 6.5);
   const ecMin = Number(d.ecMin ?? 1.2), ecMax = Number(d.ecMax ?? 1.5);
-  const tMist = Number(d.tMist ?? 30);
+  const tFanOn = Number(d.tFanOn ?? d.tMist ?? 29);
+  const tFanOff = Number(d.tFanOff ?? 27);
+  const hMistOn = Number(d.hMistOn ?? 35);
+  const hMistOff = Number(d.hMistOff ?? 55);
   const ppm = Math.round(ec * PPM_MULT);
   const dev = d.deviceId || currentDeviceId || "HS_---";
   lastLocked = !!d.locked;
@@ -393,6 +425,7 @@ function renderStatus(d) {
   document.getElementById("valTemp").innerText = temp.toFixed(1);
   document.getElementById("valHum").innerText = hum.toFixed(0);
   document.getElementById("valAqi").innerText = d.aqi ?? 0;
+  updateClimateGauges(temp, hum, tFanOn, tFanOff);
 
   document.getElementById("calLivePH").innerText = ph.toFixed(2);
   document.getElementById("calLivePPM").innerText = ppm;
@@ -404,7 +437,10 @@ function renderStatus(d) {
   document.getElementById("alertText").innerText = d.alert || "Optimal conditions for healthy growth.";
   document.getElementById("lblPH").innerText = phMin.toFixed(1) + "–" + phMax.toFixed(1);
   document.getElementById("lblEC").innerText = ecMin.toFixed(1) + "–" + ecMax.toFixed(1) + " mS/cm";
-  document.getElementById("lblMist").innerText = tMist.toFixed(0);
+  document.getElementById("lblFanOn").innerText = Number.isInteger(tFanOn) ? tFanOn.toFixed(0) : tFanOn.toFixed(1);
+  document.getElementById("lblFanOff").innerText = Number.isInteger(tFanOff) ? tFanOff.toFixed(0) : tFanOff.toFixed(1);
+  document.getElementById("lblMistOn").innerText = hMistOn.toFixed(0);
+  document.getElementById("lblMistOff").innerText = hMistOff.toFixed(0);
   document.getElementById("uptimeText").innerText = fmtUptime(d.uptime || 0);
 
   const hb = document.getElementById("hwBadges");
@@ -445,18 +481,19 @@ function renderStatus(d) {
   const hW = d.adsOk || d.simMode, hA = d.dhtOk || d.simMode;
   const pOk = hW && ph >= phMin && ph <= phMax;
   const eOk = hW && ec >= ecMin && ec <= ecMax;
-  const tOk = hA && temp > -35 && temp < tMist;
+  const tOk = hA && temp > -35 && temp < tFanOn;
+  const humOk = hA && hum > hMistOn && hum <= 70;
 
   document.getElementById("tagPH").innerText = !hW ? "No Probe" : pOk ? "Optimal" : "Adjusting";
   document.getElementById("tagPH").className = pOk ? "t-badge" : "t-badge warn";
   document.getElementById("tagEC").innerText = !hW ? "No Probe" : eOk ? "Optimal" : "Dosing";
   document.getElementById("tagEC").className = eOk ? "t-badge" : "t-badge warn";
-  document.getElementById("tagTemp").innerText = !hA ? "No Sensor" : tOk ? "Good" : "Warm";
+  document.getElementById("tagTemp").innerText = !hA ? "No Sensor" : temp >= tFanOn ? "Fan ON" : temp <= tFanOff ? "Good" : "Normal";
   document.getElementById("tagTemp").className = tOk ? "t-badge" : "t-badge warn";
-  document.getElementById("tagHum").innerText = !hA ? "No Sensor" : "Ideal";
-  document.getElementById("tagHum").className = hA ? "t-badge" : "t-badge warn";
+  document.getElementById("tagHum").innerText = !hA ? "No Sensor" : hum <= hMistOn ? "Dry" : hum > 70 ? "Humid" : "Perfect";
+  document.getElementById("tagHum").className = humOk ? "t-badge" : "t-badge warn";
 
-  const iss = (!hW || !pOk ? 1 : 0) + (!hW || !eOk ? 1 : 0) + (!hA || !tOk ? 1 : 0);
+  const iss = (!hW || !pOk ? 1 : 0) + (!hW || !eOk ? 1 : 0) + (!hA || !tOk ? 1 : 0) + (!hA || !humOk ? 1 : 0);
   const nb = document.getElementById("notifBadge");
   const hr = document.getElementById("heroBanner");
   const ht = document.getElementById("heroTitle");
@@ -537,7 +574,10 @@ function renderStatus(d) {
     document.getElementById("inEcMax").value = ecMax;
     document.getElementById("inPhMin").value = phMin;
     document.getElementById("inPhMax").value = phMax;
-    document.getElementById("inTMist").value = tMist;
+    document.getElementById("inFanOn").value = tFanOn.toFixed(1);
+    document.getElementById("inFanOff").value = tFanOff.toFixed(1);
+    document.getElementById("inMistOn").value = hMistOn.toFixed(0);
+    document.getElementById("inMistOff").value = hMistOff.toFixed(0);
     document.getElementById("inTgChat").value = d.tgChat || "";
     document.getElementById("inTgToken").value = "";
     document.getElementById("inFbUrl").value = d.fbUrl || "";
@@ -627,6 +667,14 @@ function saveManualCalibration() {
 }
 
 function saveConfig() {
+  const tFanOn = parseFloat(document.getElementById("inFanOn").value) || 29.0;
+  let tFanOff = parseFloat(document.getElementById("inFanOff").value) || 27.0;
+  if (tFanOff >= tFanOn) tFanOff = Number((tFanOn - 1.0).toFixed(1));
+
+  const hMistOn = parseFloat(document.getElementById("inMistOn").value) || 35;
+  let hMistOff = parseFloat(document.getElementById("inMistOff").value) || 55;
+  if (hMistOff <= hMistOn) hMistOff = Math.min(95, hMistOn + 5);
+
   const payload = {
     saveSettings: true,
     sensSec: parseInt(document.getElementById("inSensSec").value, 10) || 2,
@@ -651,12 +699,16 @@ function saveConfig() {
     ecMax: parseFloat(document.getElementById("inEcMax").value) || 1.5,
     phMin: parseFloat(document.getElementById("inPhMin").value) || 5.5,
     phMax: parseFloat(document.getElementById("inPhMax").value) || 6.5,
-    tmist: parseFloat(document.getElementById("inTMist").value) || 30.0,
+    tmist: tFanOn,
+    tFanOn,
+    tFanOff,
+    hMistOn,
+    hMistOff,
     tgChat: document.getElementById("inTgChat").value.trim()
   };
   const tok = document.getElementById("inTgToken").value.trim();
   if (tok) payload.tgToken = tok;
-  sendCmd(payload, "💾 Timers & Schedule synced to ESP32!").then((ok) => {
+  sendCmd(payload, "💾 Timers & Thresholds synced to ESP32!").then((ok) => {
     if (ok) document.getElementById("inTgToken").value = "";
   });
 }
