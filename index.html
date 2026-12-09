@@ -66,6 +66,10 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans
 .t-badge.warn{background:rgba(245,158,11,.30);color:#fde68a;border-color:rgba(251,191,36,.65)}
 .t-val{font-size:clamp(1.38rem,4.2vw,1.65rem);font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1.1;display:flex;align-items:baseline;gap:4px}
 .t-val small{font-size:.82rem;font-weight:700;color:#cbd5e1;letter-spacing:0}
+.t-val.center{justify-content:center;margin-top:0}
+.gauge-wrap{display:flex;justify-content:center;align-items:center;margin:2px 0}
+.gauge-svg{width:100%;max-width:146px;height:106px;display:block;overflow:visible}
+#tempFill,#tempBulb{transition:all .45s ease}
 .t-sub{font-size:.69rem;color:#cbd5e1;font-weight:600;padding-top:6px;border-top:1px solid rgba(255,255,255,.10);display:flex;justify-content:space-between;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dash-columns{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:860px){.dash-columns{grid-template-columns:1.08fr .92fr;align-items:stretch}.dash-columns .glass-panel{margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between}}
@@ -201,20 +205,67 @@ th{color:#6ee7b7;font-size:.68rem;text-transform:uppercase;background:rgba(6,32,
         <div class="t-val tnum"><span id="valPH">0.00</span> <small>pH</small></div>
         <div class="t-sub tnum"><span>Target: <b id="lblPH">5.5–6.5</b></span><span>3-Pt Cal</span></div>
       </div>
+
       <div class="t-card green">
         <div class="t-head"><div class="t-ico-wrap"><div class="t-ico"><svg width="18" height="20" viewBox="0 0 24 26" fill="none"><path d="M9 3h6m-5 0v5.2L4.7 14.5A2 2 0 0 0 4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3a2 2 0 0 0-.7-1.5L14 8.2V3" fill="#22c55e" fill-opacity="0.38" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/></svg></div><span class="t-label">Nutrient EC</span></div><span class="t-badge" id="tagEC">Optimal</span></div>
         <div class="t-val tnum" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><span><span id="valEC">0.00</span> <small>EC</small></span><span style="font-size:0.76rem;font-weight:800;color:#86efac;background:rgba(16,185,129,0.22);border:1px solid rgba(74,222,128,0.48);padding:3px 8px;border-radius:999px;"><span id="valPPM">0</span> PPM</span></div>
         <div class="t-sub tnum"><span>Target EC: <b id="lblEC">1.2–1.5 mS/cm</b></span></div>
       </div>
+
       <div class="t-card amber">
         <div class="t-head"><div class="t-ico-wrap"><div class="t-ico"><svg width="18" height="20" viewBox="0 0 24 26" fill="none"><path d="M14 14.8V4a2.5 2.5 0 0 0-5 0v10.8a4.5 4.5 0 1 0 5 0z" fill="#f59e0b" fill-opacity="0.4" stroke="#fbbf24" stroke-width="2"/></svg></div><span class="t-label">Temperature</span></div><span class="t-badge" id="tagTemp">Good</span></div>
-        <div class="t-val tnum"><span id="valTemp">0.0</span> <small>°C</small></div>
-        <div class="t-sub tnum"><span>Mist Trigger: <b id="lblMist">30</b>°C</span></div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 120 106" aria-label="Digital Thermometer">
+            <rect x="16" y="3" width="88" height="100" rx="22" fill="rgba(2,12,6,.58)" stroke="rgba(251,191,36,.35)" stroke-width="1.3"/>
+            <g fill="#cbd5e1" font-size="6.8" font-weight="700" text-anchor="end">
+              <text x="42" y="14.5">50</text><text x="42" y="27.7">40</text><text x="42" y="40.9">30</text><text x="42" y="54.1">20</text><text x="42" y="67.3">10</text><text x="42" y="80.5">0</text>
+            </g>
+            <g stroke="#94a3b8" stroke-width="1">
+              <line x1="45" y1="12" x2="52" y2="12"/><line x1="45" y1="25.2" x2="52" y2="25.2"/><line x1="45" y1="38.4" x2="52" y2="38.4"/><line x1="45" y1="51.6" x2="52" y2="51.6"/><line x1="45" y1="64.8" x2="52" y2="64.8"/><line x1="45" y1="78" x2="52" y2="78"/>
+            </g>
+            <g fill="#94a3b8" font-size="6.4" font-weight="700" text-anchor="start">
+              <text x="78" y="14.5">122</text><text x="78" y="27.7">104</text><text x="78" y="40.9">86</text><text x="78" y="54.1">68</text><text x="78" y="67.3">50</text><text x="78" y="80.5">32</text>
+            </g>
+            <g stroke="#94a3b8" stroke-width="1">
+              <line x1="68" y1="12" x2="75" y2="12"/><line x1="68" y1="25.2" x2="75" y2="25.2"/><line x1="68" y1="38.4" x2="75" y2="38.4"/><line x1="68" y1="51.6" x2="75" y2="51.6"/><line x1="68" y1="64.8" x2="75" y2="64.8"/><line x1="68" y1="78" x2="75" y2="78"/>
+            </g>
+            <rect x="55" y="10" width="10" height="75" rx="5" fill="rgba(15,23,42,.92)" stroke="rgba(255,255,255,.26)" stroke-width="1.2"/>
+            <rect id="tempFill" x="57" y="42" width="6" height="42" rx="3" fill="#22c55e"/>
+            <line id="tempMistLine" x1="51" y1="39.7" x2="69" y2="39.7" stroke="#fde047" stroke-width="1.4" stroke-dasharray="2 2"/>
+            <circle id="tempBulb" cx="60" cy="87" r="9.5" fill="#22c55e" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+            <circle cx="57" cy="84" r="2.3" fill="rgba(255,255,255,.55)"/>
+            <text x="36" y="96" fill="#fde68a" font-size="8" font-weight="800" text-anchor="middle">°C</text>
+            <text x="84" y="96" fill="#94a3b8" font-size="8" font-weight="800" text-anchor="middle">°F</text>
+          </svg>
+        </div>
+        <div class="t-val tnum center"><span id="valTemp">0.0</span> <small>°C</small></div>
+        <div class="t-sub tnum"><span>Fan: <b id="lblFanOn">29</b>°C→<b id="lblFanOff">27</b>°C</span></div>
       </div>
+
       <div class="t-card purple">
-        <div class="t-head"><div class="t-ico-wrap"><div class="t-ico"><svg width="18" height="20" viewBox="0 0 24 26" fill="none"><path d="M12 2.2l6.2 6.5a8.8 8.8 0 1 1-12.4 0z" fill="#a855f7" fill-opacity="0.42" stroke="#c084fc" stroke-width="2"/></svg></div><span class="t-label">Air Humidity</span></div><span class="t-badge" id="tagHum">Ideal</span></div>
-        <div class="t-val tnum"><span id="valHum">0</span> <small>% RH</small></div>
-        <div class="t-sub tnum"><span>Room Air: <b id="valAqi">0</b>% AQI</span></div>
+        <div class="t-head"><div class="t-ico-wrap"><div class="t-ico"><svg width="18" height="20" viewBox="0 0 24 26" fill="none"><path d="M12 2.2l6.2 6.5a8.8 8.8 0 1 1-12.4 0z" fill="#a855f7" fill-opacity="0.42" stroke="#c084fc" stroke-width="2"/></svg></div><span class="t-label">Air Humidity</span></div><span class="t-badge" id="tagHum">Perfect</span></div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 140 114" aria-label="Digital Hygrometer">
+            <circle cx="70" cy="59" r="54" fill="rgba(2,12,6,.58)" stroke="rgba(192,132,252,.38)" stroke-width="1.4"/>
+            <path d="M 34.1 79.8 A 41.5 41.5 0 1 1 105.9 79.8" fill="none" stroke="rgba(203,213,225,.42)" stroke-width="3.2" stroke-dasharray="1.4 3.5"/>
+            <path d="M 38.8 77.0 A 36 36 0 0 1 48.8 29.9" fill="none" stroke="#ef4444" stroke-width="6.2"/>
+            <path d="M 48.8 29.9 A 36 36 0 0 1 96.8 34.9" fill="none" stroke="#22c55e" stroke-width="6.2"/>
+            <path d="M 96.8 34.9 A 36 36 0 0 1 101.2 77.0" fill="none" stroke="#06b6d4" stroke-width="6.2"/>
+            <g fill="#e2e8f0" font-size="7.2" font-weight="800" text-anchor="middle">
+              <text x="29" y="87">0</text><text x="27" y="38">25</text><text x="70" y="15">50</text><text x="113" y="38">75</text><text x="110" y="87">100</text>
+            </g>
+            <text x="48" y="61" fill="#fca5a5" font-size="5.6" font-weight="800" text-anchor="middle">DRY</text>
+            <text x="70" y="38" fill="#86efac" font-size="5.6" font-weight="800" text-anchor="middle">PERFECT</text>
+            <text x="92" y="61" fill="#67e8f9" font-size="5.6" font-weight="800" text-anchor="middle">HUMID</text>
+            <text x="70" y="81" fill="#94a3b8" font-size="6.1" font-weight="700" text-anchor="middle">HYGROMETER %</text>
+            <g id="humNeedle" transform="rotate(-120 70 59)">
+              <polygon points="68.4,61 70,21 71.6,61" fill="#f8fafc"/>
+              <circle cx="70" cy="59" r="4.6" fill="#c084fc" stroke="#f8fafc" stroke-width="1.5"/>
+            </g>
+          </svg>
+        </div>
+        <div class="t-val tnum center"><span id="valHum">0</span> <small>% RH</small></div>
+        <div class="t-sub tnum"><span>Mist: <b id="lblMistOn">35</b>%→<b id="lblMistOff">55</b>%</span><span>AQI: <b id="valAqi">0</b>%</span></div>
       </div>
     </div>
 
@@ -232,8 +283,8 @@ th{color:#6ee7b7;font-size:.68rem;text-transform:uppercase;background:rgba(6,32,
             <button id="pPhUp" class="ovr-pill" onclick="togglePump('phup')"><div class="ovr-left"><div class="ovr-ico">⬆️</div><div class="ovr-txt-wrap"><span class="ovr-txt">pH UP Dose</span><span class="ovr-sub" id="subPhUp">Alkaline Burst (3s)</span></div></div><div class="sw"><div class="knob"></div></div></button>
             <button id="pPhDown" class="ovr-pill" onclick="togglePump('phdown')"><div class="ovr-left"><div class="ovr-ico">⬇️</div><div class="ovr-txt-wrap"><span class="ovr-txt">pH DOWN Dose</span><span class="ovr-sub" id="subPhDn">Acidic Burst (3s)</span></div></div><div class="sw"><div class="knob"></div></div></button>
             <button id="pMixer" class="ovr-pill" onclick="togglePump('mixer')"><div class="ovr-left"><div class="ovr-ico">💦</div><div class="ovr-txt-wrap"><span class="ovr-txt">Water Mixer</span><span class="ovr-sub">Reservoir Circulation</span></div></div><div class="sw"><div class="knob"></div></div></button>
-            <button id="pMist" class="ovr-pill" onclick="togglePump('mist')"><div class="ovr-left"><div class="ovr-ico">💨</div><div class="ovr-txt-wrap"><span class="ovr-txt">Misting Pump</span><span class="ovr-sub">Canopy Cooling</span></div></div><div class="sw"><div class="knob"></div></div></button>
-            <button id="pFan" class="ovr-pill" onclick="togglePump('fan')"><div class="ovr-left"><div class="ovr-ico">🪭</div><div class="ovr-txt-wrap"><span class="ovr-txt">Exhaust Fan</span><span class="ovr-sub">Air Exchange</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pMist" class="ovr-pill" onclick="togglePump('mist')"><div class="ovr-left"><div class="ovr-ico">💨</div><div class="ovr-txt-wrap"><span class="ovr-txt">Misting Pump</span><span class="ovr-sub">Dry Humidity Control</span></div></div><div class="sw"><div class="knob"></div></div></button>
+            <button id="pFan" class="ovr-pill" onclick="togglePump('fan')"><div class="ovr-left"><div class="ovr-ico">🪭</div><div class="ovr-txt-wrap"><span class="ovr-txt">Exhaust Fan</span><span class="ovr-sub">Temp &amp; Air Exchange</span></div></div><div class="sw"><div class="knob"></div></div></button>
             <button class="ovr-pill stop-btn" onclick="togglePump('stop')"><div class="ovr-left"><div class="ovr-ico" style="background:rgba(239,68,68,0.28);">🛑</div><div class="ovr-txt-wrap"><span class="ovr-txt">Emergency Stop</span><span class="ovr-sub">Halt All Relays</span></div></div></button>
             <button id="pVoiceMute" class="ovr-pill on" onclick="togglePump('voice')"><div class="ovr-left"><div class="ovr-ico" id="icoVoice">🔊</div><div class="ovr-txt-wrap"><span class="ovr-txt" id="txtVoice">Voice Alerts</span><span class="ovr-sub" id="subVoice">Human Voice Active</span></div></div><div class="sw"><div class="knob"></div></div></button>
             <button id="pTestVoice" class="ovr-pill" onclick="togglePump('testvoice')"><div class="ovr-left"><div class="ovr-ico">🎙️</div><div class="ovr-txt-wrap"><span class="ovr-txt">Test Speaker</span><span class="ovr-sub">Play Voice Sample</span></div></div></button>
@@ -346,12 +397,14 @@ th{color:#6ee7b7;font-size:.68rem;text-transform:uppercase;background:rgba(6,32,
           <div class="panel-head"><div class="panel-title">🎯 AI Target Thresholds &amp; Commercial Cloud</div></div>
           <div class="row"><div class="fg"><label>EC Min (mS/cm)</label><input type="number" step="0.1" id="inEcMin"></div><div class="fg"><label>EC Max (mS/cm)</label><input type="number" step="0.1" id="inEcMax"></div></div>
           <div class="row"><div class="fg"><label>pH Min</label><input type="number" step="0.1" id="inPhMin"></div><div class="fg"><label>pH Max</label><input type="number" step="0.1" id="inPhMax"></div></div>
-          <div class="row"><div class="fg"><label>Max Temp / Mist (°C)</label><input type="number" step="0.5" id="inTMist"></div><div class="fg"><label>Telegram Chat ID</label><input type="text" id="inTgChat"></div></div>
+          <div class="row"><div class="fg"><label>Fan ON Temp (°C)</label><input type="number" step="0.5" id="inFanOn" value="29.0"></div><div class="fg"><label>Fan OFF Temp (°C)</label><input type="number" step="0.5" id="inFanOff" value="27.0"></div></div>
+          <div class="row"><div class="fg"><label>Mist ON — Dry (% RH)</label><input type="number" step="1" id="inMistOn" value="35"></div><div class="fg"><label>Mist OFF — Perfect (% RH)</label><input type="number" step="1" id="inMistOff" value="55"></div></div>
+          <div class="fg" style="margin-bottom:10px;"><label>Telegram Chat ID</label><input type="text" id="inTgChat"></div>
           <div class="fg" style="margin-bottom:10px;"><label>Telegram Bot Token</label><input type="text" id="inTgToken" placeholder="Leave blank to keep current"></div>
           <div class="fg" style="margin-bottom:10px;"><label>Firebase Realtime DB URL (Local Read-Only)</label><input type="text" id="inFbUrl" readonly></div>
           <div class="fg" style="margin-bottom:10px;"><label>Firebase Web API Key (Local Read-Only)</label><input type="text" id="inFbApiKey" readonly></div>
           <div class="row"><div class="fg"><label>Firebase Auth Email</label><input type="email" id="inFbEmail" readonly></div><div class="fg"><label>Firebase Auth Password</label><input type="password" id="inFbPass" placeholder="Edit via 192.168.4.1" readonly></div></div>
-          <button class="btn-neon" onclick="saveConfig()">💾 Save All Timers &amp; Schedule</button>
+          <button class="btn-neon" onclick="saveConfig()">💾 Save All Timers &amp; Thresholds</button>
           <button class="btn-neon btn-dark" onclick="sendTestReport()">📨 Send Telegram AI Report Now</button>
         </div>
       </div>
@@ -449,8 +502,8 @@ th{color:#6ee7b7;font-size:.68rem;text-transform:uppercase;background:rgba(6,32,
               <option value="mix_off.mp3">Mixer Turned OFF (mix_off.mp3)</option>
               <option value="mix_done.mp3">Manual Mix Complete (mix_done.mp3)</option>
               <option value="mist_on.mp3">Misting Pump Manual ON (mist_on.mp3)</option>
-              <option value="mist_auto.mp3">High Temp Auto Misting ON (mist_auto.mp3)</option>
-              <option value="mist_off.mp3">Misting Pump OFF / Cooled (mist_off.mp3)</option>
+              <option value="mist_auto.mp3">Dry Humidity Auto Misting ON (mist_auto.mp3)</option>
+              <option value="mist_off.mp3">Misting Pump OFF / Perfect RH (mist_off.mp3)</option>
               <option value="fan_on.mp3">Exhaust Fan ON (fan_on.mp3)</option>
               <option value="fan_off.mp3">Exhaust Fan OFF (fan_off.mp3)</option>
               <option value="cal_ok.mp3">Calibration Saved (cal_ok.mp3)</option>
